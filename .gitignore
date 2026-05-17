@@ -3,3 +3,18 @@ dist/
 .DS_Store
 *.local
 .claude/
+
+# Pipeline — raw downloads and generated DB (large / reproducible)
+data/raw/
+data/hrrp.db
+
+# Keep the processed CSVs and app JSON (small, useful to track)
+!data/processed/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
