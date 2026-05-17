@@ -14,6 +14,9 @@ FISCAL_YEARS = {
         "impact_zip":        "https://www.cms.gov/files/zip/fy2026-ipps-fr-impact-file.zip",
         "supplemental_zip":  "https://www.cms.gov/files/zip/fy2026-hospital-readmissions-reduction-program-supplemental-data-file.zip",
     },
+    2025: {
+        "supplemental_zip": "https://www.cms.gov/files/zip/fy-2025-hospital-readmissions-reduction-program-supplemental-data-file.zip",
+    },
     2024: {
         "impact_zip": "https://www.cms.gov/files/zip/fy2024-ipps-fr-impact-file.zip",
     },
