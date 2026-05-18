@@ -250,14 +250,14 @@ function PenaltyHistogram({ penaltyRate, penaltyColor }) {
 
   return (
     <div style={{ marginBottom: 18 }}>
-      <div style={{ fontSize: 10, color: "#6b7a99", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 6 }}>
+      <div style={{ fontSize: 10, color: "#6B6B80", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: 6 }}>
         Penalty Rate Distribution — {total.toLocaleString()} hospitals nationwide
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", overflow: "visible" }}>
 
         {/* No-penalty bar — always full height, label shows the count */}
-        <rect x={0} y={LABEL_H} width={NO_W} height={BAR_H} fill="#1a2a42" rx={2} />
-        <text x={NO_W / 2} y={LABEL_H + BAR_H / 2 - 3} fontSize={9} fill="#6b7a99" textAnchor="middle">
+        <rect x={0} y={LABEL_H} width={NO_W} height={BAR_H} fill="#E2E0DC" rx={2} />
+        <text x={NO_W / 2} y={LABEL_H + BAR_H / 2 - 3} fontSize={9} fill="#6B6B80" textAnchor="middle">
           {(noPenaltyCount / 1000).toFixed(1)}k
         </text>
         <text x={NO_W / 2} y={LABEL_H + BAR_H / 2 + 7} fontSize={8} fill="#4a5568" textAnchor="middle">
@@ -266,7 +266,7 @@ function PenaltyHistogram({ penaltyRate, penaltyColor }) {
 
         {/* Divider between no-penalty and penalty zone */}
         <line x1={NO_W + GAP / 2} x2={NO_W + GAP / 2} y1={LABEL_H} y2={LABEL_H + BAR_H}
-          stroke="#0f1929" strokeWidth={GAP} />
+          stroke="#FFFFFF" strokeWidth={GAP} />
 
         {/* Penalty bins */}
         {bins.map((bin, i) => {
@@ -275,7 +275,7 @@ function PenaltyHistogram({ penaltyRate, penaltyColor }) {
           return (
             <rect key={i} x={x} y={LABEL_H + BAR_H - bh}
               width={Math.max(barW - 0.5, 0.5)} height={bh}
-              fill="#1e3a6e" rx={0.5} />
+              fill="#EFF6FF" rx={0.5} />
           );
         })}
 
@@ -300,7 +300,7 @@ function PenaltyHistogram({ penaltyRate, penaltyColor }) {
         <text x={W} y={H} fontSize={8} fill="#4a5568" textAnchor="end">3%</text>
       </svg>
 
-      <div style={{ fontSize: 9, color: "#6b7a99", marginTop: 2 }}>
+      <div style={{ fontSize: 9, color: "#6B6B80", marginTop: 2 }}>
         {penaltyRate <= 0
           ? `No penalty — better than all ${penalizedCount.toLocaleString()} penalized hospitals`
           : `Penalty rate higher than ${Math.max(0, 100 - pctAbove)}% of all hospitals nationwide`}
@@ -310,7 +310,7 @@ function PenaltyHistogram({ penaltyRate, penaltyColor }) {
 }
 
 // ── Evidence Tab ─────────────────────────────────────────────────────────
-const CONFIDENCE_COLOR = { "High": "#4ade80", "Moderate-High": "#86efac", "Moderate": "#fbbf24", "Low-Moderate": "#f97316", "Low": "#ef4444" };
+const CONFIDENCE_COLOR = { "High": "#16A34A", "Moderate-High": "#4ADE80", "Moderate": "#D97706", "Low-Moderate": "#EA580C", "Low": "#DC2626" };
 const STUDY_TYPE_LABEL = { rct: "RCT", cluster_rct: "Cluster RCT", meta_analysis: "Meta-Analysis", systematic_review: "Systematic Review", observational: "Observational", quasi_experimental: "QI Study", prospective_cohort: "Prospective Cohort", retrospective_cohort: "Retrospective Cohort", professional_framework: "Professional Framework", industry_analysis: "Industry Analysis", regulatory_specification: "Regulatory", regulatory: "Regulatory" };
 
 function EvidenceTab() {
@@ -338,31 +338,31 @@ function EvidenceTab() {
       <div className="card" style={{ marginBottom: 12 }}>
         <div className="card-title">How What-If Estimates Are Derived</div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 10 }}>
-          <div style={{ background: "#060e1a", border: "1px solid #1e4a7e", borderRadius: 6, padding: 12 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: "#60a5fa", marginBottom: 6 }}>CDI / QDI — Denominator Effect</div>
-            <div style={{ fontSize: 10, color: "#8b9ab5", lineHeight: 1.7 }}>
+          <div style={{ background: "#EFF6FF", border: "1px solid #BFDBFE", borderRadius: 6, padding: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: "#E91E8C", marginBottom: 6 }}>CDI / QDI — Denominator Effect</div>
+            <div style={{ fontSize: 10, color: "#6B6B80", lineHeight: 1.7 }}>
               Better comorbidity capture raises the <em>expected</em> readmission rate (denominator of ERR) without changing actual readmissions.
               CMS risk models assign higher expected probability to patients with more documented comorbidities.
-              As the expected rate rises, ERR = predicted / expected <strong style={{ color: "#c9d1d9" }}>decreases</strong>.
+              As the expected rate rises, ERR = predicted / expected <strong style={{ color: "#1A1A2A" }}>decreases</strong>.
             </div>
-            <div style={{ marginTop: 8, fontSize: 10, color: "#6b7a99" }}>
-              <span style={{ color: "#60a5fa" }}>Formula:</span> ERR ↓ because Expected Rate ↑, Predicted Rate unchanged
+            <div style={{ marginTop: 8, fontSize: 10, color: "#6B6B80" }}>
+              <span style={{ color: "#E91E8C" }}>Formula:</span> ERR ↓ because Expected Rate ↑, Predicted Rate unchanged
             </div>
           </div>
-          <div style={{ background: "#060e1a", border: "1px solid #1a4a35", borderRadius: 6, padding: 12 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: "#34d399", marginBottom: 6 }}>Post-Discharge — Numerator Effect</div>
-            <div style={{ fontSize: 10, color: "#8b9ab5", lineHeight: 1.7 }}>
+          <div style={{ background: "#F7F6F4", border: "1px solid #BBF7D0", borderRadius: 6, padding: 12 }}>
+            <div style={{ fontSize: 11, fontWeight: 700, color: "#059669", marginBottom: 6 }}>Post-Discharge — Numerator Effect</div>
+            <div style={{ fontSize: 10, color: "#6B6B80", lineHeight: 1.7 }}>
               Fewer actual readmissions reduce the <em>predicted</em> rate (numerator of ERR) over the 3-year performance window.
               The hierarchical model's predicted rate decreases as the hospital's readmission history improves.
-              With expected rate unchanged, ERR = predicted / expected <strong style={{ color: "#c9d1d9" }}>decreases</strong>.
+              With expected rate unchanged, ERR = predicted / expected <strong style={{ color: "#1A1A2A" }}>decreases</strong>.
             </div>
-            <div style={{ marginTop: 8, fontSize: 10, color: "#6b7a99" }}>
-              <span style={{ color: "#34d399" }}>Translation:</span> Published readmission reduction % × condition-specific factor (0.55–0.70) = ERR improvement %
+            <div style={{ marginTop: 8, fontSize: 10, color: "#6B6B80" }}>
+              <span style={{ color: "#059669" }}>Translation:</span> Published readmission reduction % × condition-specific factor (0.55–0.70) = ERR improvement %
             </div>
           </div>
         </div>
-        <div style={{ fontSize: 10, color: "#6b7a99", borderTop: "1px solid #1a2a42", paddingTop: 8 }}>
-          <strong style={{ color: "#94a3b8" }}>Uncertainty:</strong> All defaults carry ±40–60% uncertainty. A high-fidelity program may achieve the upper bound; a low-intensity program may achieve less. All inputs are editable in the Inputs tab.
+        <div style={{ fontSize: 10, color: "#6B6B80", borderTop: "1px solid #E2E0DC", paddingTop: 8 }}>
+          <strong style={{ color: "#555566" }}>Uncertainty:</strong> All defaults carry ±40–60% uncertainty. A high-fidelity program may achieve the upper bound; a low-intensity program may achieve less. All inputs are editable in the Inputs tab.
         </div>
       </div>
 
@@ -371,7 +371,7 @@ function EvidenceTab() {
         <div className="card-title">Default Estimate Summary</div>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 10 }}>
           <thead>
-            <tr style={{ color: "#6b7a99", borderBottom: "1px solid #1a2a42" }}>
+            <tr style={{ color: "#6B6B80", borderBottom: "1px solid #E2E0DC" }}>
               <th style={{ textAlign: "left", padding: "4px 8px" }}>Condition</th>
               <th style={{ textAlign: "center", padding: "4px 8px" }}><span className="wi-badge wi-cdi">CDI</span> ERR Δ</th>
               <th style={{ textAlign: "center", padding: "4px 8px" }}>CDI Confidence</th>
@@ -385,21 +385,21 @@ function EvidenceTab() {
               return (
                 <tr key={ck} style={{ borderBottom: "1px solid #0d1b2e", cursor: "pointer" }}
                     onClick={() => setOpenCond(openCond === ck ? null : ck)}>
-                  <td style={{ padding: "6px 8px", color: "#c9d1d9", fontWeight: 600 }}>{ev.label}</td>
-                  <td style={{ textAlign: "center", padding: "6px 8px", color: "#60a5fa", fontWeight: 700 }}>{ev.cdiDefault}%</td>
+                  <td style={{ padding: "6px 8px", color: "#1A1A2A", fontWeight: 600 }}>{ev.label}</td>
+                  <td style={{ textAlign: "center", padding: "6px 8px", color: "#E91E8C", fontWeight: 700 }}>{ev.cdiDefault}%</td>
                   <td style={{ textAlign: "center", padding: "6px 8px" }}>
-                    <span style={{ color: CONFIDENCE_COLOR[ev.cdi.confidence] || "#fbbf24", fontSize: 10 }}>{ev.cdi.confidence}</span>
+                    <span style={{ color: CONFIDENCE_COLOR[ev.cdi.confidence] || "#D97706", fontSize: 10 }}>{ev.cdi.confidence}</span>
                   </td>
-                  <td style={{ textAlign: "center", padding: "6px 8px", color: "#34d399", fontWeight: 700 }}>{ev.postdcDefault}%</td>
+                  <td style={{ textAlign: "center", padding: "6px 8px", color: "#059669", fontWeight: 700 }}>{ev.postdcDefault}%</td>
                   <td style={{ textAlign: "center", padding: "6px 8px" }}>
-                    <span style={{ color: CONFIDENCE_COLOR[ev.postdc.confidence] || "#fbbf24", fontSize: 10 }}>{ev.postdc.confidence}</span>
+                    <span style={{ color: CONFIDENCE_COLOR[ev.postdc.confidence] || "#D97706", fontSize: 10 }}>{ev.postdc.confidence}</span>
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
-        <div style={{ fontSize: 9, color: "#6b7a99", marginTop: 6 }}>Click a row to expand per-condition evidence detail below.</div>
+        <div style={{ fontSize: 9, color: "#6B6B80", marginTop: 6 }}>Click a row to expand per-condition evidence detail below.</div>
       </div>
 
       {/* ── Per-condition evidence panels ── */}
@@ -407,83 +407,83 @@ function EvidenceTab() {
         const ev = EVIDENCE_DATA[ck];
         const isOpen = openCond === ck;
         return (
-          <div key={ck} style={{ marginBottom: 6, border: "1px solid #1a2a42", borderRadius: 6, overflow: "hidden" }}>
+          <div key={ck} style={{ marginBottom: 6, border: "1px solid #E2E0DC", borderRadius: 6, overflow: "hidden" }}>
             <button
               onClick={() => setOpenCond(isOpen ? null : ck)}
-              style={{ width: "100%", background: isOpen ? "#0a1824" : "#060e1a", border: "none", padding: "10px 14px", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", color: "#c9d1d9" }}>
+              style={{ width: "100%", background: isOpen ? "#F7F6F4" : "#F7F6F4", border: "none", padding: "10px 14px", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", color: "#1A1A2A" }}>
               <span style={{ fontWeight: 700, fontSize: 12 }}>{ev.label}</span>
               <span style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 10 }}>
-                <span><span className="wi-badge wi-cdi">CDI</span> <strong style={{ color: "#60a5fa" }}>{ev.cdiDefault}%</strong></span>
-                <span><span className="wi-badge wi-post">POST-DC</span> <strong style={{ color: "#34d399" }}>{ev.postdcDefault}%</strong></span>
-                <span style={{ color: "#6b7a99" }}>{isOpen ? "▲" : "▼"}</span>
+                <span><span className="wi-badge wi-cdi">CDI</span> <strong style={{ color: "#E91E8C" }}>{ev.cdiDefault}%</strong></span>
+                <span><span className="wi-badge wi-post">POST-DC</span> <strong style={{ color: "#059669" }}>{ev.postdcDefault}%</strong></span>
+                <span style={{ color: "#6B6B80" }}>{isOpen ? "▲" : "▼"}</span>
               </span>
             </button>
             {isOpen && (
-              <div style={{ padding: "12px 14px", background: "#060e1a" }}>
+              <div style={{ padding: "12px 14px", background: "#F7F6F4" }}>
                 {/* CDI section */}
                 <div style={{ marginBottom: 14 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: "#60a5fa", marginBottom: 6, display: "flex", alignItems: "center", gap: 8 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "#E91E8C", marginBottom: 6, display: "flex", alignItems: "center", gap: 8 }}>
                     <span className="wi-badge wi-cdi">CDI / QDI</span>
                     Default: {ev.cdiDefault}% ERR improvement
-                    <span style={{ marginLeft: "auto", fontSize: 10, color: CONFIDENCE_COLOR[ev.cdi.confidence] || "#fbbf24" }}>Confidence: {ev.cdi.confidence}</span>
+                    <span style={{ marginLeft: "auto", fontSize: 10, color: CONFIDENCE_COLOR[ev.cdi.confidence] || "#D97706" }}>Confidence: {ev.cdi.confidence}</span>
                   </div>
-                  <div style={{ fontSize: 10, color: "#8b9ab5", lineHeight: 1.6, marginBottom: 8 }}>
-                    <strong style={{ color: "#94a3b8" }}>Model sensitivity:</strong> {ev.cdi.sensitivity}
+                  <div style={{ fontSize: 10, color: "#6B6B80", lineHeight: 1.6, marginBottom: 8 }}>
+                    <strong style={{ color: "#555566" }}>Model sensitivity:</strong> {ev.cdi.sensitivity}
                   </div>
-                  <div style={{ fontSize: 10, color: "#8b9ab5", lineHeight: 1.6, marginBottom: 8 }}>
-                    <strong style={{ color: "#94a3b8" }}>Mechanism:</strong> {ev.cdi.mechanism}
+                  <div style={{ fontSize: 10, color: "#6B6B80", lineHeight: 1.6, marginBottom: 8 }}>
+                    <strong style={{ color: "#555566" }}>Mechanism:</strong> {ev.cdi.mechanism}
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                     {ev.cdi.keyEvidence.map(e => {
                       const r = refMap[e.ref];
                       return (
-                        <div key={e.ref} style={{ background: "#0a1520", border: "1px solid #1a2a42", borderRadius: 4, padding: "7px 10px" }}>
-                          <div style={{ fontSize: 10, color: "#c9d1d9", marginBottom: 2 }}>{e.summary}</div>
+                        <div key={e.ref} style={{ background: "#FFFFFF", border: "1px solid #E2E0DC", borderRadius: 4, padding: "7px 10px" }}>
+                          <div style={{ fontSize: 10, color: "#1A1A2A", marginBottom: 2 }}>{e.summary}</div>
                           {r && (
-                            <div style={{ fontSize: 9, color: "#6b7a99" }}>
+                            <div style={{ fontSize: 9, color: "#6B6B80" }}>
                               {r.authors && r.authors.length > 0 ? `${r.authors[0].split(",")[0]} et al.` : r.authors?.[0] || ""}{r.year ? ` (${r.year})` : ""}
                               {r.journal ? ` — ${r.journal}` : ""}
-                              {r.pmid ? <span style={{ marginLeft: 6, background: "#0d1b2e", border: "1px solid #1e4a7e", borderRadius: 3, padding: "0 4px", color: "#60a5fa" }}>PMID {r.pmid}</span> : null}
-                              {r.study_type ? <span style={{ marginLeft: 6, color: "#6b7a99" }}>[{STUDY_TYPE_LABEL[r.study_type] || r.study_type}]</span> : null}
+                              {r.pmid ? <span style={{ marginLeft: 6, background: "#EFF6FF", border: "1px solid #BFDBFE", borderRadius: 3, padding: "0 4px", color: "#E91E8C" }}>PMID {r.pmid}</span> : null}
+                              {r.study_type ? <span style={{ marginLeft: 6, color: "#6B6B80" }}>[{STUDY_TYPE_LABEL[r.study_type] || r.study_type}]</span> : null}
                             </div>
                           )}
                         </div>
                       );
                     })}
                   </div>
-                  <div style={{ fontSize: 9, color: "#6b7a99", marginTop: 6, fontStyle: "italic" }}>{ev.cdi.rationale}</div>
+                  <div style={{ fontSize: 9, color: "#6B6B80", marginTop: 6, fontStyle: "italic" }}>{ev.cdi.rationale}</div>
                 </div>
 
                 {/* Post-discharge section */}
-                <div style={{ borderTop: "1px solid #1a2a42", paddingTop: 12 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: "#34d399", marginBottom: 6, display: "flex", alignItems: "center", gap: 8 }}>
+                <div style={{ borderTop: "1px solid #E2E0DC", paddingTop: 12 }}>
+                  <div style={{ fontSize: 11, fontWeight: 700, color: "#059669", marginBottom: 6, display: "flex", alignItems: "center", gap: 8 }}>
                     <span className="wi-badge wi-post">POST-DC</span>
                     Default: {ev.postdcDefault}% ERR improvement
-                    <span style={{ marginLeft: "auto", fontSize: 10, color: CONFIDENCE_COLOR[ev.postdc.confidence] || "#fbbf24" }}>Confidence: {ev.postdc.confidence}</span>
+                    <span style={{ marginLeft: "auto", fontSize: 10, color: CONFIDENCE_COLOR[ev.postdc.confidence] || "#D97706" }}>Confidence: {ev.postdc.confidence}</span>
                   </div>
-                  <div style={{ fontSize: 10, color: "#8b9ab5", lineHeight: 1.6, marginBottom: 8 }}>
-                    <strong style={{ color: "#94a3b8" }}>Translation factor:</strong> {ev.postdc.translationFactor} × published readmission reduction % = ERR improvement %
-                    <span style={{ marginLeft: 8, color: "#6b7a99" }}>(accounts for regression-to-mean and risk-adjustment overlap)</span>
+                  <div style={{ fontSize: 10, color: "#6B6B80", lineHeight: 1.6, marginBottom: 8 }}>
+                    <strong style={{ color: "#555566" }}>Translation factor:</strong> {ev.postdc.translationFactor} × published readmission reduction % = ERR improvement %
+                    <span style={{ marginLeft: 8, color: "#6B6B80" }}>(accounts for regression-to-mean and risk-adjustment overlap)</span>
                   </div>
                   <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                     {ev.postdc.keyEvidence.map(e => {
                       const r = refMap[e.ref];
                       return (
-                        <div key={e.ref} style={{ background: "#0b1f18", border: "1px solid #1a4a35", borderRadius: 4, padding: "7px 10px" }}>
-                          <div style={{ fontSize: 10, color: "#c9d1d9", marginBottom: 2 }}>{e.summary}</div>
+                        <div key={e.ref} style={{ background: "#F0FDF4", border: "1px solid #BBF7D0", borderRadius: 4, padding: "7px 10px" }}>
+                          <div style={{ fontSize: 10, color: "#1A1A2A", marginBottom: 2 }}>{e.summary}</div>
                           {r && (
-                            <div style={{ fontSize: 9, color: "#6b7a99" }}>
+                            <div style={{ fontSize: 9, color: "#6B6B80" }}>
                               {r.authors && r.authors.length > 0 ? `${r.authors[0].split(",")[0]} et al.` : r.authors?.[0] || ""}{r.year ? ` (${r.year})` : ""}
                               {r.journal ? ` — ${r.journal}` : ""}
-                              {r.pmid ? <span style={{ marginLeft: 6, background: "#0b1f18", border: "1px solid #1a4a35", borderRadius: 3, padding: "0 4px", color: "#34d399" }}>PMID {r.pmid}</span> : null}
-                              {r.study_type ? <span style={{ marginLeft: 6, color: "#6b7a99" }}>[{STUDY_TYPE_LABEL[r.study_type] || r.study_type}]</span> : null}
+                              {r.pmid ? <span style={{ marginLeft: 6, background: "#F0FDF4", border: "1px solid #BBF7D0", borderRadius: 3, padding: "0 4px", color: "#059669" }}>PMID {r.pmid}</span> : null}
+                              {r.study_type ? <span style={{ marginLeft: 6, color: "#6B6B80" }}>[{STUDY_TYPE_LABEL[r.study_type] || r.study_type}]</span> : null}
                             </div>
                           )}
                         </div>
                       );
                     })}
                   </div>
-                  <div style={{ fontSize: 9, color: "#6b7a99", marginTop: 6, fontStyle: "italic" }}>{ev.postdc.rationale}</div>
+                  <div style={{ fontSize: 9, color: "#6B6B80", marginTop: 6, fontStyle: "italic" }}>{ev.postdc.rationale}</div>
                 </div>
               </div>
             )}
@@ -496,7 +496,7 @@ function EvidenceTab() {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: showRefs ? 10 : 0 }}>
           <div className="card-title" style={{ margin: 0 }}>References ({EVIDENCE_REFS.length})</div>
           <button onClick={() => setShowRefs(s => !s)}
-            style={{ background: "none", border: "1px solid #1a2a42", borderRadius: 4, color: "#60a5fa", fontSize: 10, padding: "3px 10px", cursor: "pointer" }}>
+            style={{ background: "none", border: "1px solid #E2E0DC", borderRadius: 4, color: "#E91E8C", fontSize: 10, padding: "3px 10px", cursor: "pointer" }}>
             {showRefs ? "Hide" : "Show All"}
           </button>
         </div>
@@ -506,24 +506,24 @@ function EvidenceTab() {
               placeholder="Filter by keyword, condition, or author…"
               value={refFilter}
               onChange={e => setRefFilter(e.target.value)}
-              style={{ width: "100%", boxSizing: "border-box", background: "#060e1a", border: "1px solid #1a2a42", borderRadius: 4, color: "#c9d1d9", fontSize: 10, padding: "5px 8px", marginBottom: 8 }}
+              style={{ width: "100%", boxSizing: "border-box", background: "#F7F6F4", border: "1px solid #E2E0DC", borderRadius: 4, color: "#1A1A2A", fontSize: 10, padding: "5px 8px", marginBottom: 8 }}
             />
             <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
               {filteredRefs.map(r => (
-                <div key={r.id} style={{ background: "#060e1a", border: "1px solid #1a2a42", borderRadius: 4, padding: "8px 10px" }}>
-                  <div style={{ fontSize: 10, fontWeight: 600, color: "#c9d1d9", marginBottom: 2 }}>{r.title}</div>
-                  <div style={{ fontSize: 9, color: "#6b7a99", marginBottom: 3 }}>
+                <div key={r.id} style={{ background: "#F7F6F4", border: "1px solid #E2E0DC", borderRadius: 4, padding: "8px 10px" }}>
+                  <div style={{ fontSize: 10, fontWeight: 600, color: "#1A1A2A", marginBottom: 2 }}>{r.title}</div>
+                  <div style={{ fontSize: 9, color: "#6B6B80", marginBottom: 3 }}>
                     {r.authors?.slice(0,3).join(", ")}{r.authors?.length > 3 ? " et al." : ""}{r.year ? ` (${r.year})` : ""}{r.journal ? ` — ${r.journal}` : ""}
                   </div>
-                  <div style={{ fontSize: 9, color: "#8b9ab5", lineHeight: 1.5, marginBottom: 4 }}>{r.finding}</div>
+                  <div style={{ fontSize: 9, color: "#6B6B80", lineHeight: 1.5, marginBottom: 4 }}>{r.finding}</div>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                    {r.study_type && <span style={{ background: "#0d1b2e", border: "1px solid #1a2a42", borderRadius: 3, padding: "1px 5px", color: "#94a3b8", fontSize: 8 }}>{STUDY_TYPE_LABEL[r.study_type] || r.study_type}</span>}
-                    {(r.conditions || []).map(c => <span key={c} style={{ background: "#0a1520", border: "1px solid #1a3a5c", borderRadius: 3, padding: "1px 5px", color: "#60a5fa", fontSize: 8, textTransform: "uppercase" }}>{c}</span>)}
-                    {r.intervention && <span style={{ background: r.intervention === "cdi" ? "#0f1f2e" : "#0b1f18", border: `1px solid ${r.intervention === "cdi" ? "#1e4a7e" : "#1a4a35"}`, borderRadius: 3, padding: "1px 5px", color: r.intervention === "cdi" ? "#60a5fa" : "#34d399", fontSize: 8 }}>{r.intervention === "cdi" ? "CDI" : r.intervention === "post_discharge" ? "Post-DC" : r.intervention}</span>}
-                    {r.readmission_reduction_pct != null && <span style={{ color: "#fbbf24", fontSize: 9 }}>↓ {r.readmission_reduction_pct}% readmissions</span>}
-                    {r.pmid && <span style={{ background: "#0d1b2e", border: "1px solid #1e4a7e", borderRadius: 3, padding: "1px 5px", color: "#60a5fa", fontSize: 8 }}>PMID {r.pmid}</span>}
-                    {r.doi && <a href={`https://doi.org/${r.doi}`} target="_blank" rel="noreferrer" style={{ color: "#60a5fa", fontSize: 8 }}>DOI ↗</a>}
-                    {r.url && !r.doi && <a href={r.url} target="_blank" rel="noreferrer" style={{ color: "#60a5fa", fontSize: 8 }}>Link ↗</a>}
+                    {r.study_type && <span style={{ background: "#F7F6F4", border: "1px solid #E2E0DC", borderRadius: 3, padding: "1px 5px", color: "#555566", fontSize: 8 }}>{STUDY_TYPE_LABEL[r.study_type] || r.study_type}</span>}
+                    {(r.conditions || []).map(c => <span key={c} style={{ background: "#FFFFFF", border: "1px solid #BFDBFE", borderRadius: 3, padding: "1px 5px", color: "#E91E8C", fontSize: 8, textTransform: "uppercase" }}>{c}</span>)}
+                    {r.intervention && <span style={{ background: r.intervention === "cdi" ? "#EFF6FF" : "#F0FDF4", border: `1px solid ${r.intervention === "cdi" ? "#BFDBFE" : "#BBF7D0"}`, borderRadius: 3, padding: "1px 5px", color: r.intervention === "cdi" ? "#E91E8C" : "#059669", fontSize: 8 }}>{r.intervention === "cdi" ? "CDI" : r.intervention === "post_discharge" ? "Post-DC" : r.intervention}</span>}
+                    {r.readmission_reduction_pct != null && <span style={{ color: "#D97706", fontSize: 9 }}>↓ {r.readmission_reduction_pct}% readmissions</span>}
+                    {r.pmid && <span style={{ background: "#EFF6FF", border: "1px solid #BFDBFE", borderRadius: 3, padding: "1px 5px", color: "#E91E8C", fontSize: 8 }}>PMID {r.pmid}</span>}
+                    {r.doi && <a href={`https://doi.org/${r.doi}`} target="_blank" rel="noreferrer" style={{ color: "#E91E8C", fontSize: 8 }}>DOI ↗</a>}
+                    {r.url && !r.doi && <a href={r.url} target="_blank" rel="noreferrer" style={{ color: "#E91E8C", fontSize: 8 }}>Link ↗</a>}
                   </div>
                 </div>
               ))}
@@ -776,76 +776,77 @@ export default function HRRPCalculator() {
     }
   }
 
-  const penaltyColor = calc.penaltyRate === 0 ? "#22c55e"
-    : calc.penaltyRate >= 0.02 ? "#ef4444"
-    : calc.penaltyRate >= 0.01 ? "#f59e0b"
-    : "#60a5fa";
+  const penaltyColor = calc.penaltyRate === 0 ? "#16A34A"
+    : calc.penaltyRate >= 0.02 ? "#DC2626"
+    : calc.penaltyRate >= 0.01 ? "#D97706"
+    : "#E91E8C";
 
   const cmsPenalty = selectedHosp && selectedHosp.penaltyPct != null && selectedHosp.estTotalDrg
     ? selectedHosp.penaltyPct * selectedHosp.estTotalDrg
     : null;
 
   return (
-    <div style={{ fontFamily: "'IBM Plex Mono', monospace", background: "#080c18", minHeight: "100vh", color: "#c9d1d9" }}>
+    <div style={{ fontFamily: "'Inter', system-ui, sans-serif", background: "#F0EFED", minHeight: "100vh", color: "#1A1A2A" }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #F0EFED; }
         input[type=number], input[type=text] {
-          background: #0f1929; border: 1px solid #1e3050; color: #e2e8f0;
-          padding: 6px 10px; border-radius: 4px; font-family: inherit; font-size: 12px;
+          background: #FFFFFF; border: 1px solid #D8D6D2; color: #1A1A2A;
+          padding: 6px 10px; border-radius: 6px; font-family: inherit; font-size: 12px;
           width: 100%; outline: none; transition: border 0.15s;
         }
-        input:focus { border-color: #3b82f6; }
-        input:disabled { opacity: 0.35; cursor: not-allowed; }
-        label { font-size: 10px; color: #6b7a99; text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 4px; }
-        .tab { background: none; border: none; color: #6b7a99; font-family: inherit; font-size: 12px; padding: 8px 16px; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; }
-        .tab.active { color: #60a5fa; border-bottom-color: #60a5fa; }
-        .tab:hover:not(.active) { color: #c9d1d9; }
-        .card { background: #0f1929; border: 1px solid #1a2a42; border-radius: 8px; padding: 18px; margin-bottom: 14px; }
-        .card-title { font-size: 10px; color: #3b82f6; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 14px; font-weight: 700; }
+        input:focus { border-color: #E91E8C; box-shadow: 0 0 0 3px rgba(233,30,140,0.1); }
+        input:disabled { opacity: 0.4; cursor: not-allowed; background: #F7F6F4; }
+        label { font-size: 10px; color: #6B6B80; text-transform: uppercase; letter-spacing: 0.08em; display: block; margin-bottom: 4px; font-weight: 600; }
+        .tab { background: none; border: none; color: #6B6B80; font-family: inherit; font-size: 12px; font-weight: 500; padding: 8px 16px; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; }
+        .tab.active { color: #E91E8C; border-bottom-color: #E91E8C; }
+        .tab:hover:not(.active) { color: #1A1A2A; }
+        .card { background: #FFFFFF; border: 1px solid #E2E0DC; border-radius: 10px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+        .card-title { font-size: 10px; color: #E91E8C; text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 14px; font-weight: 700; }
         .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-        .rrow { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #1a2a42; font-size: 12px; }
+        .rrow { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #F0EFED; font-size: 12px; }
         .rrow:last-child { border-bottom: none; }
-        .rlabel { color: #6b7a99; }
-        .rval { color: #e2e8f0; font-weight: 600; }
+        .rlabel { color: #6B6B80; }
+        .rval { color: #1A1A2A; font-weight: 600; }
         .badge { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 10px; font-weight: 700; }
-        .formula-block { background: #060e1a; border: 1px solid #1a2a42; border-radius: 6px; padding: 13px; font-size: 11px; color: #8892aa; margin-top: 8px; line-height: 1.9; }
-        .formula-block em { color: #60a5fa; font-style: normal; }
-        .step-num { width: 22px; height: 22px; border-radius: 50%; background: #1a2a42; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: #60a5fa; font-weight: 700; margin-right: 10px; flex-shrink: 0; margin-top: 2px; }
+        .formula-block { background: #F7F6F4; border: 1px solid #E2E0DC; border-radius: 6px; padding: 13px; font-size: 11px; color: #555566; margin-top: 8px; line-height: 1.9; }
+        .formula-block em { color: #E91E8C; font-style: normal; font-weight: 600; }
+        .step-num { width: 22px; height: 22px; border-radius: 50%; background: #FFF0F7; border: 1px solid #F5BEDD; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: #E91E8C; font-weight: 700; margin-right: 10px; flex-shrink: 0; margin-top: 2px; }
         .step-row { display: flex; align-items: flex-start; margin-bottom: 18px; }
-        .step-label { font-size: 12px; color: #c9d1d9; font-weight: 700; margin-bottom: 4px; }
-        .step-detail { font-size: 11px; color: #8892aa; line-height: 1.7; }
-        .step-value { font-size: 13px; color: #60a5fa; font-weight: 700; margin-top: 5px; }
-        .cond-hdr { font-size: 9px; color: #3b82f6; text-transform: uppercase; letter-spacing: 0.1em; }
+        .step-label { font-size: 12px; color: #1A1A2A; font-weight: 700; margin-bottom: 4px; }
+        .step-detail { font-size: 11px; color: #6B6B80; line-height: 1.7; }
+        .step-value { font-size: 13px; color: #E91E8C; font-weight: 700; margin-top: 5px; }
+        .cond-hdr { font-size: 9px; color: #E91E8C; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; }
         .toggle { position: relative; display: inline-block; width: 34px; height: 17px; }
         .toggle input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; inset: 0; background: #1a2a42; border-radius: 17px; transition: 0.2s; }
-        .slider:before { position: absolute; content: ""; height: 11px; width: 11px; left: 3px; bottom: 3px; background: #6b7a99; border-radius: 50%; transition: 0.2s; }
-        input:checked + .slider { background: #1e3a6e; }
-        input:checked + .slider:before { background: #60a5fa; transform: translateX(17px); }
+        .slider { position: absolute; cursor: pointer; inset: 0; background: #D8D6D2; border-radius: 17px; transition: 0.2s; }
+        .slider:before { position: absolute; content: ""; height: 11px; width: 11px; left: 3px; bottom: 3px; background: #FFFFFF; border-radius: 50%; transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+        input:checked + .slider { background: #E91E8C; }
+        input:checked + .slider:before { background: #FFFFFF; transform: translateX(17px); }
         .tip-wrap { position: relative; display: inline-block; margin-left: 5px; cursor: help; vertical-align: middle; }
-        .tip-icon { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: #1a2a42; text-align: center; line-height: 13px; font-size: 9px; color: #6b7a99; }
-        .tip-box { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); background: #0f1929; border: 1px solid #1e3050; border-radius: 6px; padding: 8px 11px; font-size: 10px; color: #c9d1d9; width: 210px; line-height: 1.6; z-index: 200; pointer-events: none; }
-        .warn { background: #1c1208; border: 1px solid #78350f; border-radius: 5px; padding: 9px 13px; font-size: 11px; color: #fbbf24; margin-top: 10px; }
+        .tip-icon { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: #F0EFED; border: 1px solid #D8D6D2; text-align: center; line-height: 13px; font-size: 9px; color: #6B6B80; font-weight: 600; }
+        .tip-box { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1A1A2A; border-radius: 6px; padding: 8px 11px; font-size: 10px; color: #F0EFED; width: 210px; line-height: 1.6; z-index: 200; pointer-events: none; }
+        .warn { background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 5px; padding: 9px 13px; font-size: 11px; color: #92400E; margin-top: 10px; }
         .wi-badge { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 9px; font-weight: 700; letter-spacing: 0.05em; }
-        .wi-cdi  { background: #0f1f2e; border: 1px solid #1e4a7e; color: #60a5fa; }
-        .wi-post { background: #0b1f18; border: 1px solid #1a4a35; color: #34d399; }
-        .wi-panel { background: #060e1a; border-top: 1px solid #131f30; border-bottom: 1px solid #131f30; padding: 10px 0 12px 0; margin-bottom: 2px; }
-        .wi-card { background: #0a1520; border: 1px solid #1a2a42; border-radius: 6px; padding: 10px 12px; flex: 1; min-width: 210px; }
-        .cms-badge { background: #0a1f10; border: 1px solid #14532d; color: #4ade80; font-size: 9px; padding: 1px 6px; border-radius: 3px; font-weight: 700; }
-        .est-badge { background: #0e1a2e; border: 1px solid #1e3a6e; color: #60a5fa; font-size: 9px; padding: 1px 6px; border-radius: 3px; font-weight: 700; }
+        .wi-cdi  { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; }
+        .wi-post { background: #F0FDF4; border: 1px solid #BBF7D0; color: #166534; }
+        .wi-panel { background: #F7F6F4; border-top: 1px solid #E2E0DC; border-bottom: 1px solid #E2E0DC; padding: 10px 0 12px 0; margin-bottom: 2px; }
+        .wi-card { background: #FFFFFF; border: 1px solid #E2E0DC; border-radius: 6px; padding: 10px 12px; flex: 1; min-width: 210px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .cms-badge { background: #F0FDF4; border: 1px solid #86EFAC; color: #166534; font-size: 9px; padding: 1px 6px; border-radius: 3px; font-weight: 700; }
+        .est-badge { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; font-size: 9px; padding: 1px 6px; border-radius: 3px; font-weight: 700; }
         .search-wrap { position: relative; }
-        .search-input { background: #0f1929; border: 1px solid #1e3050; color: #e2e8f0; padding: 10px 14px; border-radius: 6px; font-family: inherit; font-size: 13px; width: 100%; outline: none; transition: border 0.15s; }
-        .search-input:focus { border-color: #3b82f6; }
-        .dropdown { position: absolute; top: 100%; left: 0; right: 0; background: #0f1929; border: 1px solid #1e3050; border-radius: 6px; margin-top: 4px; max-height: 280px; overflow-y: auto; z-index: 300; }
-        .dd-item { padding: 9px 14px; cursor: pointer; font-size: 12px; border-bottom: 1px solid #1a2a42; transition: background 0.1s; }
-        .dd-item:hover { background: #1a2a42; }
+        .search-input { background: #FFFFFF; border: 1px solid #D8D6D2; color: #1A1A2A; padding: 10px 14px; border-radius: 8px; font-family: inherit; font-size: 13px; width: 100%; outline: none; transition: border 0.15s; }
+        .search-input:focus { border-color: #E91E8C; box-shadow: 0 0 0 3px rgba(233,30,140,0.1); }
+        .dropdown { position: absolute; top: 100%; left: 0; right: 0; background: #FFFFFF; border: 1px solid #D8D6D2; border-radius: 8px; margin-top: 4px; max-height: 280px; overflow-y: auto; z-index: 300; box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+        .dd-item { padding: 9px 14px; cursor: pointer; font-size: 12px; border-bottom: 1px solid #F0EFED; transition: background 0.1s; }
+        .dd-item:hover { background: #FFF0F7; }
         .dd-item:last-child { border-bottom: none; }
-        .dd-name { color: #e2e8f0; font-weight: 600; }
-        .dd-sub { color: #6b7a99; font-size: 10px; margin-top: 1px; }
-        .cond-grid { display: grid; grid-template-columns: 130px 90px 90px 90px 90px 60px; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #131f30; }
-        .cond-header-grid { display: grid; grid-template-columns: 130px 90px 90px 90px 90px 60px; gap: 8px; padding: 0 0 8px; border-bottom: 1px solid #1e3050; }
+        .dd-name { color: #1A1A2A; font-weight: 600; }
+        .dd-sub { color: #6B6B80; font-size: 10px; margin-top: 1px; }
+        .cond-grid { display: grid; grid-template-columns: 130px 90px 90px 90px 90px 60px; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid #F0EFED; }
+        .cond-header-grid { display: grid; grid-template-columns: 130px 90px 90px 90px 90px 60px; gap: 8px; padding: 0 0 8px; border-bottom: 1px solid #E2E0DC; }
         .penalty-big { font-size: 44px; font-weight: 700; letter-spacing: -1px; line-height: 1; }
         .pill { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
         @media(max-width:720px) {
@@ -856,14 +857,27 @@ export default function HRRPCalculator() {
       `}</style>
 
       {/* ── Header ── */}
-      <div style={{ background: "#05090f", borderBottom: "1px solid #1a2a42", padding: "18px 20px" }}>
-        <div style={{ maxWidth: 960, margin: "0 auto" }}>
-          <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 3 }}>
-            <div style={{ width: 7, height: 7, borderRadius: "50%", background: "#3b82f6", boxShadow: "0 0 10px #3b82f6" }} />
-            <span style={{ fontSize: 10, color: "#3b82f6", textTransform: "uppercase", letterSpacing: "0.15em", fontWeight: 700 }}>CMS · HRRP · FY 2026</span>
+      <div style={{ background: "#FFFFFF", borderBottom: "1px solid #E2E0DC", padding: "16px 20px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }}>
+        <div style={{ maxWidth: 960, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+              <svg width="22" height="22" viewBox="0 0 40 40" fill="none">
+                <path d="M20 4L4 14v12l16 10 16-10V14L20 4z" fill="#E91E8C" opacity="0.15"/>
+                <path d="M20 4L4 14l16 10 16-10L20 4z" fill="#E91E8C"/>
+                <path d="M4 14v12l16 10V24L4 14z" fill="#C2186F"/>
+                <path d="M36 14v12L20 36V24l16-10z" fill="#E91E8C" opacity="0.7"/>
+              </svg>
+              <span style={{ fontSize: 13, fontWeight: 700, color: "#1A1A2A", letterSpacing: "-0.2px" }}>tendo</span>
+              <span style={{ width: 1, height: 16, background: "#E2E0DC" }} />
+              <span style={{ fontSize: 10, color: "#6B6B80", textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 600 }}>HRRP Penalty Calculator</span>
+            </div>
+            <h1 style={{ fontSize: 18, fontWeight: 700, color: "#1A1A2A", letterSpacing: "-0.3px" }}>Hospital Readmissions Reduction Program</h1>
+            <p style={{ fontSize: 11, color: "#6B6B80", marginTop: 2 }}>FY 2026 · 2,946 Facilities · 42 CFR §§ 412.152 & 412.154 · Performance Period Jul 2021–Jun 2024</p>
           </div>
-          <h1 style={{ fontSize: 20, fontWeight: 700, color: "#e2e8f0", letterSpacing: "-0.3px" }}>Hospital Readmissions Reduction Program</h1>
-          <p style={{ fontSize: 11, color: "#6b7a99", marginTop: 3 }}>Penalty Calculator — 2,946 Facilities · 42 CFR §§ 412.152 & 412.154 · Performance Period Jul 2021–Jun 2024</p>
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ background: "#FFF0F7", border: "1px solid #F5BEDD", color: "#E91E8C", fontSize: 9, fontWeight: 700, padding: "3px 8px", borderRadius: 4, textTransform: "uppercase", letterSpacing: "0.1em" }}>CMS</span>
+            <span style={{ background: "#F0EFED", border: "1px solid #E2E0DC", color: "#6B6B80", fontSize: 9, fontWeight: 700, padding: "3px 8px", borderRadius: 4, textTransform: "uppercase", letterSpacing: "0.1em" }}>FY 2026</span>
+          </div>
         </div>
       </div>
 
@@ -894,44 +908,44 @@ export default function HRRPCalculator() {
             )}
           </div>
           {selectedHosp && (
-            <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", gap: 14, background: "#060e1a", border: "1px solid #1a2a42", borderRadius: 6, padding: "12px 14px", alignItems: "center" }}>
+            <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", gap: 14, background: "#F7F6F4", border: "1px solid #E2E0DC", borderRadius: 6, padding: "12px 14px", alignItems: "center" }}>
               <div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: "#e2e8f0" }}>{selectedHosp.name}</div>
-                <div style={{ fontSize: 10, color: "#6b7a99", marginTop: 2 }}>CCN: {selectedHosp.ccn} · {selectedHosp.state} · Peer Group {selectedHosp.peerGroup}</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: "#1A1A2A" }}>{selectedHosp.name}</div>
+                <div style={{ fontSize: 10, color: "#6B6B80", marginTop: 2 }}>CCN: {selectedHosp.ccn} · {selectedHosp.state} · Peer Group {selectedHosp.peerGroup}</div>
               </div>
               <div style={{ marginLeft: "auto", textAlign: "right" }}>
-                <div style={{ fontSize: 10, color: "#6b7a99" }}>CMS-Published PAF</div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "#4ade80" }}>{selectedHosp.paf != null ? selectedHosp.paf.toFixed(4) : "N/A"}</div>
+                <div style={{ fontSize: 10, color: "#6B6B80" }}>CMS-Published PAF</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "#16A34A" }}>{selectedHosp.paf != null ? selectedHosp.paf.toFixed(4) : "N/A"}</div>
               </div>
               <div style={{ textAlign: "right" }}>
-                <div style={{ fontSize: 10, color: "#6b7a99" }}>Published Penalty %</div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: selectedHosp.penaltyPct > 0.01 ? "#ef4444" : "#f59e0b" }}>{selectedHosp.penaltyPct != null ? fmtPct(selectedHosp.penaltyPct) : "N/A"}</div>
+                <div style={{ fontSize: 10, color: "#6B6B80" }}>Published Penalty %</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: selectedHosp.penaltyPct > 0.01 ? "#DC2626" : "#D97706" }}>{selectedHosp.penaltyPct != null ? fmtPct(selectedHosp.penaltyPct) : "N/A"}</div>
               </div>
               {cmsPenalty != null && (
                 <div style={{ textAlign: "right" }}>
-                  <div style={{ fontSize: 10, color: "#6b7a99" }}>Est. Penalty $</div>
-                  <div style={{ fontSize: 18, fontWeight: 700, color: "#ef4444" }}>{fmt$(cmsPenalty)}</div>
+                  <div style={{ fontSize: 10, color: "#6B6B80" }}>Est. Penalty $</div>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: "#DC2626" }}>{fmt$(cmsPenalty)}</div>
                 </div>
               )}
             </div>
           )}
           {!selectedHosp && search.length < 2 && (
-            <div style={{ fontSize: 11, color: "#6b7a99", marginTop: 10 }}>
+            <div style={{ fontSize: 11, color: "#6B6B80", marginTop: 10 }}>
               Type at least 2 characters to search {CMS_DATA.length.toLocaleString()} IPPS hospitals · Inputs will auto-populate with CMS FY 2026 data
             </div>
           )}
         </div>
 
         {/* ── Live penalty banner ── */}
-        <div style={{ background: "#0f1929", border: `1px solid ${penaltyColor}44`, borderRadius: 10, padding: "18px 22px", marginBottom: 18, display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center" }}>
+        <div style={{ background: "#FFFFFF", border: `1px solid ${penaltyColor}44`, borderRadius: 10, padding: "18px 22px", marginBottom: 18, display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center" }}>
           <div>
-            <div style={{ fontSize: 10, color: "#6b7a99", textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: 5 }}>Calculated Annual Penalty</div>
+            <div style={{ fontSize: 10, color: "#6B6B80", textTransform: "uppercase", letterSpacing: "0.12em", marginBottom: 5 }}>Calculated Annual Penalty</div>
             <div className="penalty-big" style={{ color: penaltyColor }}>{fmt$(calc.penaltyDollars)}</div>
             {selectedHosp && cmsPenalty != null && (
-              <div style={{ fontSize: 10, color: "#6b7a99", marginTop: 4 }}>
+              <div style={{ fontSize: 10, color: "#6B6B80", marginTop: 4 }}>
                 vs CMS estimate: {fmt$(cmsPenalty)}
                 {" "}
-                <span style={{ color: Math.abs(calc.penaltyDollars - cmsPenalty) / (cmsPenalty || 1) < 0.05 ? "#4ade80" : "#f59e0b" }}>
+                <span style={{ color: Math.abs(calc.penaltyDollars - cmsPenalty) / (cmsPenalty || 1) < 0.05 ? "#16A34A" : "#D97706" }}>
                   ({Math.abs(calc.penaltyDollars - cmsPenalty) / (cmsPenalty || 1) < 0.05 ? "✓ within 5%" : "⚠ differs"})
                 </span>
               </div>
@@ -939,24 +953,24 @@ export default function HRRPCalculator() {
           </div>
           <div style={{ flex: 1, display: "flex", flexWrap: "wrap", gap: 18 }}>
             <div>
-              <div style={{ fontSize: 10, color: "#6b7a99", marginBottom: 3 }}>Payment Adj. Factor</div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: "#e2e8f0" }}>{fmtNum(calc.paf, 4)}</div>
-              {selectedHosp && <div style={{ fontSize: 9, color: "#4ade80" }}>CMS: {selectedHosp.paf != null ? selectedHosp.paf.toFixed(4) : "—"}</div>}
+              <div style={{ fontSize: 10, color: "#6B6B80", marginBottom: 3 }}>Payment Adj. Factor</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: "#1A1A2A" }}>{fmtNum(calc.paf, 4)}</div>
+              {selectedHosp && <div style={{ fontSize: 9, color: "#16A34A" }}>CMS: {selectedHosp.paf != null ? selectedHosp.paf.toFixed(4) : "—"}</div>}
             </div>
             <div>
-              <div style={{ fontSize: 10, color: "#6b7a99", marginBottom: 3 }}>Penalty Rate</div>
+              <div style={{ fontSize: 10, color: "#6B6B80", marginBottom: 3 }}>Penalty Rate</div>
               <div style={{ fontSize: 20, fontWeight: 700, color: penaltyColor }}>{fmtPct(calc.penaltyRate, 2)}</div>
-              {calc.capped && <div style={{ fontSize: 9, color: "#f59e0b" }}>⚠ Capped at 3% max</div>}
+              {calc.capped && <div style={{ fontSize: 9, color: "#D97706" }}>⚠ Capped at 3% max</div>}
             </div>
             <div>
-              <div style={{ fontSize: 10, color: "#6b7a99", marginBottom: 3 }}>Peer Group</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: "#e2e8f0" }}>
+              <div style={{ fontSize: 10, color: "#6B6B80", marginBottom: 3 }}>Peer Group</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: "#1A1A2A" }}>
                 {effectivePeerGroup ? `Group ${effectivePeerGroup.group}` : "—"}
               </div>
             </div>
             <div>
-              <div style={{ fontSize: 10, color: "#6b7a99", marginBottom: 3 }}>Conditions Penalized</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: "#e2e8f0" }}>
+              <div style={{ fontSize: 10, color: "#6B6B80", marginBottom: 3 }}>Conditions Penalized</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: "#1A1A2A" }}>
                 {calc.condDetail.filter(c => !c.skip && c.condExcessRatio > 0).length} / {calc.condDetail.filter(c => !c.skip).length}
               </div>
             </div>
@@ -967,7 +981,7 @@ export default function HRRPCalculator() {
         <PenaltyHistogram penaltyRate={calc.penaltyRate} penaltyColor={penaltyColor} />
 
         {/* ── Tabs ── */}
-        <div style={{ borderBottom: "1px solid #1a2a42", marginBottom: 16, display: "flex" }}>
+        <div style={{ borderBottom: "1px solid #E2E0DC", marginBottom: 16, display: "flex" }}>
           {[["inputs","📋 Inputs"],["walkthrough","🔢 Step-by-Step"],["formulas","📐 Formulas"],["evidence","📚 Evidence"]].map(([k,l]) => (
             <button key={k} className={`tab ${activeTab===k?"active":""}`} onClick={() => setActiveTab(k)}>{l}</button>
           ))}
@@ -984,30 +998,30 @@ export default function HRRPCalculator() {
                     <Tip text="Sum of all base operating DRG payments for ALL Medicare FFS discharges in the application FY. Estimated from IPPS impact file (CASETA42 × $8,500 avg national rate)." />
                   </label>
                   <input type="number" value={totalDrgPayments} onChange={e => setTotalDrgPayments(e.target.value)} placeholder="e.g. 32,000,000" />
-                  {selectedHosp && <div style={{ fontSize: 9, color: "#6b7a99", marginTop: 3 }}>
+                  {selectedHosp && <div style={{ fontSize: 9, color: "#6B6B80", marginTop: 3 }}>
                     <span className="est-badge">ESTIMATED</span> from IPPS CASETA42 × $8,500
                   </div>}
                 </div>
                 <div>
                   <label>Neutrality Modifier <Tip text="CMS-published value equating peer-group to non-peer-group methodology savings. From HRRP Supplemental File." /></label>
                   <input type="number" step="0.0001" value={neutralityModifier} onChange={e => setNeutralityModifier(e.target.value)} />
-                  {selectedHosp && <div style={{ fontSize: 9, color: "#4ade80", marginTop: 3 }}><span className="cms-badge">CMS</span> HRRP Supplemental File</div>}
+                  {selectedHosp && <div style={{ fontSize: 9, color: "#16A34A", marginTop: 3 }}><span className="cms-badge">CMS</span> HRRP Supplemental File</div>}
                 </div>
                 <div>
                   <label>Dual-Eligible Proportion <Tip text="From HRRP Supplemental File. Used to assign peer group." /></label>
                   <input type="number" step="0.0001" value={dualProportion} onChange={e => { setDualProportion(e.target.value); setManualPeerGroup(null); }} placeholder="e.g. 0.1819" />
-                  {selectedHosp && <div style={{ fontSize: 9, color: "#4ade80", marginTop: 3 }}><span className="cms-badge">CMS</span> HRRP Supplemental File</div>}
+                  {selectedHosp && <div style={{ fontSize: 9, color: "#16A34A", marginTop: 3 }}><span className="cms-badge">CMS</span> HRRP Supplemental File</div>}
                 </div>
               </div>
               <div style={{ marginTop: 12, display: "flex", gap: 8, alignItems: "center" }}>
-                <div style={{ fontSize: 10, color: "#6b7a99" }}>Peer Group Override: <Tip text="CMS assigns peer groups by dual-eligible proportion. A hospital may warrant an override if CMS corrected a miscoded dual proportion after the supplemental file was published, if the hospital is appealing its peer group assignment, or if you are modeling a scenario under a different dual proportion than what CMS recorded." /></div>
+                <div style={{ fontSize: 10, color: "#6B6B80" }}>Peer Group Override: <Tip text="CMS assigns peer groups by dual-eligible proportion. A hospital may warrant an override if CMS corrected a miscoded dual proportion after the supplemental file was published, if the hospital is appealing its peer group assignment, or if you are modeling a scenario under a different dual proportion than what CMS recorded." /></div>
                 {[1,2,3,4,5].map(n => (
                   <button key={n} onClick={() => setManualPeerGroup(manualPeerGroup===n ? null : n)}
-                    style={{ background: (manualPeerGroup || effectivePeerGroup?.group) === n ? "#1e3a6e" : "#0f1929", border: `1px solid ${(manualPeerGroup || effectivePeerGroup?.group) === n ? "#3b82f6" : "#1e3050"}`, color: (manualPeerGroup || effectivePeerGroup?.group) === n ? "#60a5fa" : "#6b7a99", padding: "3px 10px", borderRadius: 4, cursor: "pointer", fontSize: 11, fontFamily: "inherit" }}>
+                    style={{ background: (manualPeerGroup || effectivePeerGroup?.group) === n ? "#EFF6FF" : "#FFFFFF", border: `1px solid ${(manualPeerGroup || effectivePeerGroup?.group) === n ? "#E91E8C" : "#D8D6D2"}`, color: (manualPeerGroup || effectivePeerGroup?.group) === n ? "#E91E8C" : "#6B6B80", padding: "3px 10px", borderRadius: 4, cursor: "pointer", fontSize: 11, fontFamily: "inherit" }}>
                     {n}
                   </button>
                 ))}
-                {effectivePeerGroup && <span style={{ fontSize: 10, color: "#6b7a99" }}>→ {effectivePeerGroup.label}</span>}
+                {effectivePeerGroup && <span style={{ fontSize: 10, color: "#6B6B80" }}>→ {effectivePeerGroup.label}</span>}
               </div>
             </div>
 
@@ -1046,12 +1060,12 @@ export default function HRRPCalculator() {
                   <div key={cm.key}>
                     <div className="cond-grid" style={{ borderBottom: isOpen ? "none" : undefined }}>
                       <div>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: inp.included ? "#e2e8f0" : "#4a5568" }}>{cm.label}</div>
-                        <div style={{ fontSize: 9, color: "#6b7a99" }}>{cm.full}</div>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: inp.included ? "#1A1A2A" : "#4a5568" }}>{cm.label}</div>
+                        <div style={{ fontSize: 9, color: "#6B6B80" }}>{cm.full}</div>
                         {isCms && <span className="cms-badge" style={{ marginTop: 2, display: "inline-block" }}>CMS</span>}
                         <button
                           onClick={() => setWhatIfOpen(p => ({ ...p, [cm.key]: !p[cm.key] }))}
-                          style={{ marginTop: 5, display: "inline-block", fontSize: 9, background: isOpen ? "#0f1f2e" : "transparent", border: `1px solid ${isOpen ? "#1e4a7e" : "#1a2a42"}`, color: isOpen ? "#60a5fa" : "#4a5568", borderRadius: 3, padding: "2px 7px", cursor: "pointer", fontFamily: "inherit" }}
+                          style={{ marginTop: 5, display: "inline-block", fontSize: 9, background: isOpen ? "#EFF6FF" : "transparent", border: `1px solid ${isOpen ? "#BFDBFE" : "#E2E0DC"}`, color: isOpen ? "#E91E8C" : "#4a5568", borderRadius: 3, padding: "2px 7px", cursor: "pointer", fontFamily: "inherit" }}
                         >
                           {isOpen ? "▲ what-if" : "▼ what-if"}
                         </button>
@@ -1079,7 +1093,7 @@ export default function HRRPCalculator() {
                               <div key={ivKey} className="wi-card">
                                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
                                   <span className={`wi-badge ${badgeCls}`}>{badge}</span>
-                                  <span style={{ fontSize: 11, fontWeight: 700, color: "#c9d1d9" }}>{label}</span>
+                                  <span style={{ fontSize: 11, fontWeight: 700, color: "#1A1A2A" }}>{label}</span>
                                   <label className="toggle" style={{ marginLeft: "auto" }}>
                                     <input type="checkbox" checked={iv.enabled} onChange={e => updateWhatIf(cm.key, ivKey, "enabled", e.target.checked)} />
                                     <span className="slider" />
@@ -1087,14 +1101,14 @@ export default function HRRPCalculator() {
                                 </div>
                                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, marginBottom: 8 }}>
                                   <div>
-                                    <div style={{ fontSize: 9, color: "#6b7a99", marginBottom: 3 }}>ERR improvement %
+                                    <div style={{ fontSize: 9, color: "#6B6B80", marginBottom: 3 }}>ERR improvement %
                                       <Tip text="Expected reduction in Excess Readmission Ratio from this intervention, based on published literature. Adjust to reflect your facility's anticipated program effectiveness." />
                                     </div>
                                     <input type="number" step="0.1" min="0" max="30" value={iv.errPct}
                                       onChange={e => updateWhatIf(cm.key, ivKey, "errPct", parseFloat(e.target.value) || 0)} />
                                   </div>
                                   <div>
-                                    <div style={{ fontSize: 9, color: "#6b7a99", marginBottom: 3 }}>Annual cost ($)
+                                    <div style={{ fontSize: 9, color: "#6B6B80", marginBottom: 3 }}>Annual cost ($)
                                       <Tip text="Estimated annual program cost for this condition-specific intervention. CDI costs reflect specialist FTE + overhead; Post-DC reflects care coordinator + program resources." />
                                     </div>
                                     <input type="number" step="1000" min="0" value={iv.cost}
@@ -1102,14 +1116,14 @@ export default function HRRPCalculator() {
                                   </div>
                                 </div>
                                 {impact !== null ? (
-                                  <div style={{ background: "#060e1a", borderRadius: 4, padding: "7px 9px", marginBottom: 7 }}>
+                                  <div style={{ background: "#F7F6F4", borderRadius: 4, padding: "7px 9px", marginBottom: 7 }}>
                                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, marginBottom: 3 }}>
-                                      <span style={{ color: "#6b7a99" }}>Est. penalty reduction</span>
-                                      <span style={{ color: impact > 0 ? "#4ade80" : "#6b7a99", fontWeight: 700 }}>{fmt$(impact)}</span>
+                                      <span style={{ color: "#6B6B80" }}>Est. penalty reduction</span>
+                                      <span style={{ color: impact > 0 ? "#16A34A" : "#6B6B80", fontWeight: 700 }}>{fmt$(impact)}</span>
                                     </div>
                                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10 }}>
-                                      <span style={{ color: "#6b7a99" }}>Net ROI</span>
-                                      <span style={{ color: roi > 0 ? "#4ade80" : "#ef4444", fontWeight: 700 }}>
+                                      <span style={{ color: "#6B6B80" }}>Net ROI</span>
+                                      <span style={{ color: roi > 0 ? "#16A34A" : "#DC2626", fontWeight: 700 }}>
                                         {roi >= 0 ? "+" : ""}{fmt$(roi)}
                                       </span>
                                     </div>
@@ -1142,12 +1156,12 @@ export default function HRRPCalculator() {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: whatIfCalc ? 16 : 8 }}>
                 <div>
                   <div className="card-title" style={{ marginBottom: 2 }}>What-If Scenario ROI</div>
-                  <div style={{ fontSize: 10, color: "#6b7a99" }}>Model CDI/QDI and post-discharge interventions per condition.</div>
+                  <div style={{ fontSize: 10, color: "#6B6B80" }}>Model CDI/QDI and post-discharge interventions per condition.</div>
                 </div>
                 <button
                   onClick={optimizeROI}
                   disabled={!parseFloat(totalDrgPayments)}
-                  style={{ background: parseFloat(totalDrgPayments) ? "#1e3a6e" : "#111827", border: `1px solid ${parseFloat(totalDrgPayments) ? "#3b82f6" : "#1a2a42"}`, color: parseFloat(totalDrgPayments) ? "#60a5fa" : "#4a5568", padding: "7px 16px", borderRadius: 5, cursor: parseFloat(totalDrgPayments) ? "pointer" : "not-allowed", fontSize: 11, fontFamily: "inherit", fontWeight: 700, whiteSpace: "nowrap" }}
+                  style={{ background: parseFloat(totalDrgPayments) ? "#EFF6FF" : "#111827", border: `1px solid ${parseFloat(totalDrgPayments) ? "#E91E8C" : "#E2E0DC"}`, color: parseFloat(totalDrgPayments) ? "#E91E8C" : "#4a5568", padding: "7px 16px", borderRadius: 5, cursor: parseFloat(totalDrgPayments) ? "pointer" : "not-allowed", fontSize: 11, fontFamily: "inherit", fontWeight: 700, whiteSpace: "nowrap" }}
                 >
                   ⚡ Optimize ROI
                 </button>
@@ -1155,9 +1169,9 @@ export default function HRRPCalculator() {
 
               {!whatIfCalc && (
                 <div style={{ fontSize: 11, color: "#4a5568", lineHeight: 1.7 }}>
-                  No interventions active. Click <strong style={{ color: "#60a5fa" }}>⚡ Optimize ROI</strong> to auto-select
-                  the highest-return combination across all conditions, or expand a condition above using <strong style={{ color: "#60a5fa" }}>▼ what-if</strong> to toggle individually.
-                  {!parseFloat(totalDrgPayments) && <div style={{ color: "#f59e0b", marginTop: 6 }}>⚠ Enter Total Base DRG Payments above to enable optimization.</div>}
+                  No interventions active. Click <strong style={{ color: "#E91E8C" }}>⚡ Optimize ROI</strong> to auto-select
+                  the highest-return combination across all conditions, or expand a condition above using <strong style={{ color: "#E91E8C" }}>▼ what-if</strong> to toggle individually.
+                  {!parseFloat(totalDrgPayments) && <div style={{ color: "#D97706", marginTop: 6 }}>⚠ Enter Total Base DRG Payments above to enable optimization.</div>}
                 </div>
               )}
 
@@ -1166,28 +1180,28 @@ export default function HRRPCalculator() {
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 12, marginBottom: 14 }}>
                     {[
                       ["Current Penalty",      fmt$(calc.penaltyDollars),         penaltyColor],
-                      ["Projected Penalty",    fmt$(whatIfCalc.penaltyDollars),   whatIfCalc.penaltyRate === 0 ? "#22c55e" : whatIfCalc.penaltyRate >= 0.02 ? "#ef4444" : "#f59e0b"],
-                      ["Penalty Reduction",    fmt$(whatIfCalc.penaltyReduction), whatIfCalc.penaltyReduction >= 0 ? "#4ade80" : "#ef4444"],
-                      ["Intervention Cost",    fmt$(whatIfCalc.totalCost),        "#e2e8f0"],
+                      ["Projected Penalty",    fmt$(whatIfCalc.penaltyDollars),   whatIfCalc.penaltyRate === 0 ? "#16A34A" : whatIfCalc.penaltyRate >= 0.02 ? "#DC2626" : "#D97706"],
+                      ["Penalty Reduction",    fmt$(whatIfCalc.penaltyReduction), whatIfCalc.penaltyReduction >= 0 ? "#16A34A" : "#DC2626"],
+                      ["Intervention Cost",    fmt$(whatIfCalc.totalCost),        "#1A1A2A"],
                     ].map(([label, val, color]) => (
-                      <div key={label} style={{ background: "#0a1520", border: "1px solid #1a2a42", borderRadius: 6, padding: "10px 12px" }}>
-                        <div style={{ fontSize: 9, color: "#6b7a99", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 4 }}>{label}</div>
+                      <div key={label} style={{ background: "#FFFFFF", border: "1px solid #E2E0DC", borderRadius: 6, padding: "10px 12px" }}>
+                        <div style={{ fontSize: 9, color: "#6B6B80", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 4 }}>{label}</div>
                         <div style={{ fontSize: 18, fontWeight: 700, color }}>{val}</div>
                       </div>
                     ))}
                   </div>
 
-                  <div style={{ background: "#060e1a", border: `1px solid ${whatIfCalc.netRoi >= 0 ? "#14532d" : "#7f1d1d"}`, borderRadius: 6, padding: "10px 16px", marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ background: "#F7F6F4", border: `1px solid ${whatIfCalc.netRoi >= 0 ? "#166534" : "#FECACA"}`, borderRadius: 6, padding: "10px 16px", marginBottom: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <div>
-                      <div style={{ fontSize: 10, color: "#6b7a99", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 2 }}>Net ROI</div>
+                      <div style={{ fontSize: 10, color: "#6B6B80", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 2 }}>Net ROI</div>
                       <div style={{ fontSize: 9, color: "#4a5568" }}>Penalty reduction − intervention costs</div>
                     </div>
-                    <div style={{ fontSize: 28, fontWeight: 700, color: whatIfCalc.netRoi >= 0 ? "#4ade80" : "#ef4444" }}>
+                    <div style={{ fontSize: 28, fontWeight: 700, color: whatIfCalc.netRoi >= 0 ? "#16A34A" : "#DC2626" }}>
                       {whatIfCalc.netRoi >= 0 ? "+" : ""}{fmt$(whatIfCalc.netRoi)}
                     </div>
                   </div>
 
-                  <div style={{ fontSize: 10, color: "#6b7a99", marginBottom: 8 }}>Active interventions:</div>
+                  <div style={{ fontSize: 10, color: "#6B6B80", marginBottom: 8 }}>Active interventions:</div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                     {CONDITIONS_META.flatMap(cm => {
                       const wi = whatIf[cm.key];
@@ -1208,8 +1222,8 @@ export default function HRRPCalculator() {
           <div className="card">
             <div className="card-title">Step-by-Step Calculation</div>
             {selectedHosp && (
-              <div style={{ background: "#060e1a", border: "1px solid #1a2a42", borderRadius: 6, padding: "10px 14px", marginBottom: 18, fontSize: 11, color: "#6b7a99" }}>
-                Hospital: <span style={{ color: "#e2e8f0", fontWeight: 700 }}>{selectedHosp.name}</span> · CCN: {selectedHosp.ccn} · CMS PAF: <span style={{ color: "#4ade80" }}>{selectedHosp.paf?.toFixed(4)}</span>
+              <div style={{ background: "#F7F6F4", border: "1px solid #E2E0DC", borderRadius: 6, padding: "10px 14px", marginBottom: 18, fontSize: 11, color: "#6B6B80" }}>
+                Hospital: <span style={{ color: "#1A1A2A", fontWeight: 700 }}>{selectedHosp.name}</span> · CCN: {selectedHosp.ccn} · CMS PAF: <span style={{ color: "#16A34A" }}>{selectedHosp.paf?.toFixed(4)}</span>
               </div>
             )}
 
@@ -1217,7 +1231,7 @@ export default function HRRPCalculator() {
               <div className="step-num">1</div>
               <div>
                 <div className="step-label">Dual-Eligible Proportion → Peer Group</div>
-                <div className="step-detail">Dual proportion: <span style={{ color: "#60a5fa" }}>{dualProportion || "?"}</span> → <span style={{ color: "#60a5fa" }}>{effectivePeerGroup ? `Peer Group ${effectivePeerGroup.group}` : "Not set"}</span></div>
+                <div className="step-detail">Dual proportion: <span style={{ color: "#E91E8C" }}>{dualProportion || "?"}</span> → <span style={{ color: "#E91E8C" }}>{effectivePeerGroup ? `Peer Group ${effectivePeerGroup.group}` : "Not set"}</span></div>
                 <div className="step-value">Neutrality Modifier: {neutralityModifier || "?"}</div>
               </div>
             </div>
@@ -1227,27 +1241,27 @@ export default function HRRPCalculator() {
               <div style={{ flex: 1 }}>
                 <div className="step-label">Per-Condition Excess Ratio</div>
                 <div className="step-detail" style={{ marginBottom: 8 }}>
-                  Formula: <em style={{ color: "#60a5fa" }}>DRG_Ratio × max(ERR − Peer_Median, 0) × NeutralityModifier</em>
+                  Formula: <em style={{ color: "#E91E8C" }}>DRG_Ratio × max(ERR − Peer_Median, 0) × NeutralityModifier</em>
                 </div>
                 {calc.condDetail.map(c => (
-                  <div key={c.key} style={{ background: "#060e1a", border: "1px solid #131f30", borderRadius: 5, padding: "9px 12px", marginBottom: 7 }}>
+                  <div key={c.key} style={{ background: "#F7F6F4", border: "1px solid #131f30", borderRadius: 5, padding: "9px 12px", marginBottom: 7 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: c.skip ? "#3d4f6b" : "#e2e8f0" }}>{c.label} — {c.full}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: c.skip ? "#3d4f6b" : "#1A1A2A" }}>{c.label} — {c.full}</span>
                       {c.skip
-                        ? <span className="badge" style={{ background: "#131f30", color: "#3d4f6b" }}>{c.incomplete ? "MISSING DATA" : "EXCLUDED"}</span>
-                        : <span style={{ fontSize: 13, fontWeight: 700, color: c.condExcessRatio > 0 ? "#ef4444" : "#4ade80" }}>{(c.condExcessRatio * 100).toFixed(4)}%</span>
+                        ? <span className="badge" style={{ background: "#EDEDEB", color: "#3d4f6b" }}>{c.incomplete ? "MISSING DATA" : "EXCLUDED"}</span>
+                        : <span style={{ fontSize: 13, fontWeight: 700, color: c.condExcessRatio > 0 ? "#DC2626" : "#16A34A" }}>{(c.condExcessRatio * 100).toFixed(4)}%</span>
                       }
                     </div>
                     {!c.skip && (
-                      <div style={{ fontSize: 10, color: "#6b7a99", marginTop: 5 }}>
-                        ERR: <span style={{ color: "#e2e8f0" }}>{fmtNum(c.err)}</span>
-                        {" "} − Peer Median: <span style={{ color: "#e2e8f0" }}>{fmtNum(c.peerMed)}</span>
-                        {" "} = Excess: <span style={{ color: c.excessFactor > 0 ? "#ef4444" : "#4ade80" }}>{fmtNum(c.excessFactor)}</span>
+                      <div style={{ fontSize: 10, color: "#6B6B80", marginTop: 5 }}>
+                        ERR: <span style={{ color: "#1A1A2A" }}>{fmtNum(c.err)}</span>
+                        {" "} − Peer Median: <span style={{ color: "#1A1A2A" }}>{fmtNum(c.peerMed)}</span>
+                        {" "} = Excess: <span style={{ color: c.excessFactor > 0 ? "#DC2626" : "#16A34A" }}>{fmtNum(c.excessFactor)}</span>
                         <br />
-                        DRG Ratio: <span style={{ color: "#e2e8f0" }}>{fmtNum(c.drgRatio, 6)}</span>
-                        {" "} × NM: <span style={{ color: "#e2e8f0" }}>{fmtNum(calc.nm)}</span>
-                        {" "} = <span style={{ color: c.condExcessRatio > 0 ? "#ef4444" : "#4ade80" }}>{(c.condExcessRatio * 100).toFixed(6)}%</span>
-                        {calc.totalPay > 0 && <><br />Dollar impact: <span style={{ color: c.condExcessRatio > 0 ? "#ef4444" : "#4ade80" }}>{fmt$(c.condExcessDollars)}</span></>}
+                        DRG Ratio: <span style={{ color: "#1A1A2A" }}>{fmtNum(c.drgRatio, 6)}</span>
+                        {" "} × NM: <span style={{ color: "#1A1A2A" }}>{fmtNum(calc.nm)}</span>
+                        {" "} = <span style={{ color: c.condExcessRatio > 0 ? "#DC2626" : "#16A34A" }}>{(c.condExcessRatio * 100).toFixed(6)}%</span>
+                        {calc.totalPay > 0 && <><br />Dollar impact: <span style={{ color: c.condExcessRatio > 0 ? "#DC2626" : "#16A34A" }}>{fmt$(c.condExcessDollars)}</span></>}
                       </div>
                     )}
                   </div>
@@ -1270,9 +1284,9 @@ export default function HRRPCalculator() {
                 <div className="step-label">Payment Adjustment Factor</div>
                 <div className="step-detail">PAF = max(1 − {(calc.aggregateExcessRatio * 100).toFixed(6)}%, 0.97)</div>
                 <div className="step-detail">= max({fmtNum(calc.rawPAF, 6)}, 0.97)</div>
-                {calc.capped && <div style={{ color: "#f59e0b", fontSize: 11, marginTop: 3 }}>⚠ Raw PAF {fmtNum(calc.rawPAF, 6)} &lt; 0.97 — capped at floor</div>}
+                {calc.capped && <div style={{ color: "#D97706", fontSize: 11, marginTop: 3 }}>⚠ Raw PAF {fmtNum(calc.rawPAF, 6)} &lt; 0.97 — capped at floor</div>}
                 <div className="step-value">PAF = {fmtNum(calc.paf, 4)}</div>
-                {selectedHosp && <div style={{ fontSize: 10, color: "#4ade80" }}>CMS Published: {selectedHosp.paf?.toFixed(4)} {Math.abs(calc.paf - (selectedHosp.paf || 0)) < 0.001 ? "✓ Match" : "⚠ Differs"}</div>}
+                {selectedHosp && <div style={{ fontSize: 10, color: "#16A34A" }}>CMS Published: {selectedHosp.paf?.toFixed(4)} {Math.abs(calc.paf - (selectedHosp.paf || 0)) < 0.001 ? "✓ Match" : "⚠ Differs"}</div>}
               </div>
             </div>
 
@@ -1286,7 +1300,7 @@ export default function HRRPCalculator() {
               </div>
             </div>
 
-            <div style={{ background: "#060e1a", border: "1px solid #1a2a42", borderRadius: 6, padding: 14 }}>
+            <div style={{ background: "#F7F6F4", border: "1px solid #E2E0DC", borderRadius: 6, padding: 14 }}>
               {[
                 ["Total Base DRG Payments", fmt$(calc.totalPay)],
                 ["Aggregate Excess Ratio", (calc.aggregateExcessRatio * 100).toFixed(6) + "%"],
@@ -1330,17 +1344,17 @@ TotalBaseDRGPayments = Wage-adjusted DRG operating payment + new technology add-
 Excludes: IME, DSH, outlier, low-volume payments`],
             ].map(([title, body]) => (
               <div key={title} style={{ marginBottom: 18 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: "#c9d1d9" }}>{title}</div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "#1A1A2A" }}>{title}</div>
                 <div className="formula-block" dangerouslySetInnerHTML={{ __html: body.replace(/\n/g, "<br/>") }} />
               </div>
             ))}
 
-            <div style={{ background: "#060e1a", border: "1px solid #1a2a42", borderRadius: 6, padding: 13, fontSize: 10, color: "#6b7a99", lineHeight: 1.9, marginTop: 8 }}>
-              <strong style={{ color: "#3b82f6" }}>Data Sources in This Tool:</strong><br />
+            <div style={{ background: "#F7F6F4", border: "1px solid #E2E0DC", borderRadius: 6, padding: 13, fontSize: 10, color: "#6B6B80", lineHeight: 1.9, marginTop: 8 }}>
+              <strong style={{ color: "#E91E8C" }}>Data Sources in This Tool:</strong><br />
               <span className="cms-badge">CMS</span> ERR, Peer Median ERR, DRG Ratio, Neutrality Modifier, Dual Proportion, Peer Group, PAF — from <em>FY2026_HRRP_Supplemental_File.xlsx</em><br />
               <span className="cms-badge">CMS</span> Facility names, states — from <em>FY_2026_Hospital_Readmissions_Reduction_Program_Hospital.csv</em><br />
               <span className="est-badge">EST</span> Total Base DRG Payments — estimated from IPPS Impact File (CASETA42 × $8,500 avg national rate)<br /><br />
-              <strong style={{ color: "#3b82f6" }}>Key Notes:</strong><br />
+              <strong style={{ color: "#E91E8C" }}>Key Notes:</strong><br />
               · Performance period: July 1, 2021 – June 30, 2024<br />
               · Application year: October 1, 2025 – September 30, 2026<br />
               · Peer grouping per 21st Century Cures Act (FY 2019+)<br />
