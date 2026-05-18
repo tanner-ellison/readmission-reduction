@@ -84,7 +84,7 @@ def export_app_data(
 
         record: dict = {
             "ccn":               ccn,
-            "name":              hosp.get("hospital_name") or pen.get("hospital_name"),
+            "name":              hosp.get("hospital_name") or pen.get("hospital_name") or f"CCN {ccn}",
             "state":             hosp.get("state") or pen.get("state"),
             "paf":               pen.get("paf"),
             "penaltyPct":        pen.get("penalty_pct"),

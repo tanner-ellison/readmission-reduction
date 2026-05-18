@@ -1,0 +1,6 @@
+group,label,dual_min,dual_max
+1,Quintile 1 (Lowest Dual %),0.0,0.0631
+2,Quintile 2,0.0631,0.1217
+3,Quintile 3,0.1217,0.1945
+4,Quintile 4,0.1945,0.3128
+5,Quintile 5 (Highest Dual %),0.3128,1.0

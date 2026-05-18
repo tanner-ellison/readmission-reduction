@@ -168,11 +168,14 @@ def write_sqlite(
                 continue
             if name not in _CREATE_STATEMENTS:
                 continue
-            # Keep only columns that exist in the CREATE statement
-            # (extra columns from the DataFrame are silently dropped)
-            df.to_sql(name, con, if_exists="append", index=False,
-                      method="multi", chunksize=500)
-            print(f"  → SQLite {name}  ({len(df):,} rows)")
+            # Filter to only columns defined in the schema (extra DataFrame columns are dropped)
+            schema_cols = [
+                row[1] for row in con.execute(f"PRAGMA table_info({name})").fetchall()
+            ]
+            df_filtered = df[[c for c in schema_cols if c in df.columns]]
+            df_filtered.to_sql(name, con, if_exists="append", index=False,
+                               method="multi", chunksize=500)
+            print(f"  → SQLite {name}  ({len(df_filtered):,} rows)")
 
         con.commit()
     finally:

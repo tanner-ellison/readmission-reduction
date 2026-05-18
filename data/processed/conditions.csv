@@ -1,0 +1,7 @@
+code,label,full,measure
+ami,AMI,Acute Myocardial Infarction,READM-30-AMI-HRRP
+hf,HF,Heart Failure,READM-30-HF-HRRP
+pn,PN,Pneumonia,READM-30-PN-HRRP
+copd,COPD,Chronic Obstructive Pulmonary Disease,READM-30-COPD-HRRP
+cabg,CABG,Coronary Artery Bypass Graft,READM-30-CABG-HRRP
+tka,THA/TKA,Total Hip / Total Knee Arthroplasty,READM-30-HIP-KNEE-HRRP

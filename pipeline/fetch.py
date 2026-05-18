@@ -55,10 +55,16 @@ def download_hrrp_results(fy: int, raw_dir: Path) -> Path | None:
         print(f"  [cached] {out.name}")
         return out
 
-    limit, offset, rows = 2000, 0, []
+    limit, offset, rows = 1000, 0, []
     while True:
-        r = _get(f"{api_base}?limit={limit}&offset={offset}",
-                 f"HRRP results FY{fy} (offset {offset})")
+        print(f"  ↓ HRRP results FY{fy} (offset {offset})")
+        r = requests.post(
+            api_base,
+            json={"limit": limit, "offset": offset},
+            headers=_HEADERS,
+            timeout=120,
+        )
+        r.raise_for_status()
         data = r.json()
         batch = data.get("results", data.get("data", []))
         rows.extend(batch)

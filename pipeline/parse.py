@@ -76,7 +76,9 @@ def _best_sheet(xl: pd.ExcelFile, keywords: list[str]) -> str:
     for name in xl.sheet_names:
         if any(kw.lower() in name.lower() for kw in keywords):
             return name
-    return xl.sheet_names[0]
+    # Fall back to the sheet with the most columns (skip narrow descriptor sheets)
+    widest = max(xl.sheet_names, key=lambda s: pd.read_excel(xl, sheet_name=s, header=None, nrows=3).shape[1])
+    return widest
 
 
 def _find_col(df: pd.DataFrame, *patterns: str) -> str | None:
@@ -101,8 +103,9 @@ _COND_RX = {
     "tka":  re.compile(r"\b(?:tka|tha)\b|hip.knee|arthroplasty|knee.replac", re.I),
 }
 _METRIC_RX = {
-    "err":               re.compile(r"excess.readmission|excess.ratio|\berr\b", re.I),
+    # peer_median_err must come before err — "Peer group median ERR" contains \berr\b
     "peer_median_err":   re.compile(r"peer.+median|median.+peer", re.I),
+    "err":               re.compile(r"excess.readmission|excess.ratio|\berr\b", re.I),
     "drg_ratio":         re.compile(r"drg.+(?:ratio|weight|payment)|base.drg", re.I),
     "discharges":        re.compile(r"discharges?|number.of.dis", re.I),
     "penalty_indicator": re.compile(r"penalty.+(?:indicator|flag)|readmission.+indicator", re.I),
@@ -137,7 +140,7 @@ def parse_supplemental(path: Path, fy: int, debug: bool = False) -> tuple[pd.Dat
                     drg_ratio, penalty_indicator
     """
     xl = pd.ExcelFile(path)
-    sheet = _best_sheet(xl, ["hrrp", "supplemental", "data", "table", "hospital"])
+    sheet = _best_sheet(xl, ["hrrp", "supplemental", "data", "table", "hospital", "fr fy", "final rule"])
     df = _load_excel_with_header(path, sheet=sheet, min_filled=6)
 
     if debug:
@@ -152,7 +155,8 @@ def parse_supplemental(path: Path, fy: int, debug: bool = False) -> tuple[pd.Dat
     pg_col   = _find_col(df, r"peer.?group")
     nm_col   = _find_col(df, r"neutrality.?modifier", r"\bneutrality\b")
     paf_col  = _find_col(df, r"payment.adjustment.factor", r"\bpaf\b")
-    pen_col  = _find_col(df, r"penalty.+(?:reduction|percent|pct|%)", r"penalty.+rate")
+    pen_col  = _find_col(df, r"penalty.+(?:reduction|percent|pct|%)", r"penalty.+rate",
+                         r"payment.+(?:reduction|percent|pct)")
 
     cond_map = _map_condition_columns(list(df.columns))
 
