@@ -59,18 +59,32 @@ def export_app_data(
     conditions_rows = con.execute(
         "SELECT * FROM hrrp_condition_detail WHERE fiscal_year = ?", (fy,)
     ).fetchall()
+    results_rows = con.execute(
+        "SELECT ccn, condition_code, predicted_rate, expected_rate FROM hrrp_results WHERE fiscal_year = ?", (fy,)
+    ).fetchall()
+
+    # Index predicted/expected rates from the CMS API results file (FY2026 only)
+    results_by_ccn: dict[str, dict] = {}
+    for row in results_rows:
+        results_by_ccn.setdefault(row["ccn"], {})[row["condition_code"]] = {
+            "predictedRate": row["predicted_rate"],
+            "expectedRate":  row["expected_rate"],
+        }
 
     # Group condition rows by CCN
     cond_by_ccn: dict[str, dict] = {}
     for row in conditions_rows:
         ccn = row["ccn"]
         code = row["condition_code"]
+        res = results_by_ccn.get(ccn, {}).get(code, {})
         cond_by_ccn.setdefault(ccn, {})[code] = {
             "discharges":       row["discharges"],
             "err":              row["err"],
             "peerMedian":       row["peer_median_err"],
             "drgRatio":         row["drg_ratio"],
             "penaltyIndicator": row["penalty_indicator"],
+            "predictedRate":    res.get("predictedRate"),
+            "expectedRate":     res.get("expectedRate"),
         }
 
     con.close()
@@ -119,3 +133,97 @@ def export_app_data(
     print(f"  → {js_out.relative_to(ROOT)}  (ES module)")
 
     return cms_data
+
+
+def export_history_data(
+    db_path: Path = DB_PATH,
+    json_out: Path | None = None,
+) -> dict:
+    """
+    Export multi-year HRRP data keyed by CCN for the retrospective panel.
+    Output: { ccn: { "2024": {record}, "2025": {record}, "2026": {record} } }
+    Each record contains the same fields as cms_app_data minus ccn/name/state.
+    """
+    json_out = json_out or (DATA_PROCESSED / "cms_history_data.json")
+
+    con = sqlite3.connect(db_path)
+    con.row_factory = sqlite3.Row
+
+    fiscal_years = [
+        row[0] for row in con.execute(
+            "SELECT DISTINCT fiscal_year FROM hrrp_penalties ORDER BY fiscal_year"
+        )
+    ]
+    if not fiscal_years:
+        print("  [warn] No penalty data in DB — skipping history export")
+        con.close()
+        return {}
+
+    condition_codes = [c["code"] for c in CONDITIONS]
+    history: dict[str, dict] = {}
+
+    for fy in fiscal_years:
+        penalties = {
+            row["ccn"]: dict(row)
+            for row in con.execute("SELECT * FROM hrrp_penalties WHERE fiscal_year = ?", (fy,))
+        }
+        financials = {
+            row["ccn"]: dict(row)
+            for row in con.execute("SELECT * FROM ipps_financials WHERE fiscal_year = ?", (fy,))
+        }
+        cond_rows = con.execute(
+            "SELECT * FROM hrrp_condition_detail WHERE fiscal_year = ?", (fy,)
+        ).fetchall()
+        res_rows = con.execute(
+            "SELECT ccn, condition_code, predicted_rate, expected_rate FROM hrrp_results WHERE fiscal_year = ?", (fy,)
+        ).fetchall()
+
+        fy_results: dict[str, dict] = {}
+        for row in res_rows:
+            fy_results.setdefault(row["ccn"], {})[row["condition_code"]] = {
+                "predictedRate": row["predicted_rate"],
+                "expectedRate":  row["expected_rate"],
+            }
+
+        cond_by_ccn: dict[str, dict] = {}
+        for row in cond_rows:
+            res = fy_results.get(row["ccn"], {}).get(row["condition_code"], {})
+            cond_by_ccn.setdefault(row["ccn"], {})[row["condition_code"]] = {
+                "discharges":       row["discharges"],
+                "err":              row["err"],
+                "peerMedian":       row["peer_median_err"],
+                "drgRatio":         row["drg_ratio"],
+                "penaltyIndicator": row["penalty_indicator"],
+                "predictedRate":    res.get("predictedRate"),
+                "expectedRate":     res.get("expectedRate"),
+            }
+
+        for ccn, pen in penalties.items():
+            fin   = financials.get(ccn, {})
+            conds = cond_by_ccn.get(ccn, {})
+            record: dict = {
+                "paf":               pen.get("paf"),
+                "penaltyPct":        pen.get("penalty_pct"),
+                "dualProportion":    pen.get("dual_proportion"),
+                "peerGroup":         pen.get("peer_group"),
+                "neutralityModifier": pen.get("neutrality_modifier"),
+                "estTotalDrg":       fin.get("est_total_drg"),
+                "medicarePercent":   fin.get("medicare_percent"),
+                "caseta":            fin.get("caseta"),
+            }
+            for code in condition_codes:
+                cond = conds.get(code)
+                if cond is not None:
+                    cond = {k: v for k, v in cond.items() if v is not None} or None
+                record[code] = cond
+            # Strip null top-level fields to keep JSON compact
+            record = {k: v for k, v in record.items() if v is not None}
+            history.setdefault(ccn, {})[str(fy)] = record
+
+    con.close()
+
+    json_out.parent.mkdir(parents=True, exist_ok=True)
+    json_out.write_text(json.dumps(history, indent=None, separators=(",", ":")))
+    print(f"  → {json_out.relative_to(ROOT)}  ({len(history):,} hospitals, {len(fiscal_years)} years: {fiscal_years})")
+
+    return history

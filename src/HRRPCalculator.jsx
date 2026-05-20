@@ -1,6 +1,11 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
+import { ComposableMap, Geographies, Geography } from "react-simple-maps";
+import usAtlasStates from "us-atlas/states-10m.json";
 import EVIDENCE_REFS from "./evidenceRefs.json";
 import CMS_DATA from "../data/processed/cms_app_data.json";
+
+// Loaded asynchronously on mount — keeps the main bundle lean
+let _historyCache = null;
 
 
 const CONDITIONS_META = [
@@ -53,20 +58,20 @@ const PENALTY_HIST = (() => {
 // Post-Discharge: ERR improvement from care transitions programs (Coleman, BOOST, AHA/ACC data).
 // Costs are annual program costs per condition; all values are user-editable.
 const CDI_LIT = {
-  ami:  { errPct: 3.5, cost: 35000, note: "ACDIS CDI program studies; AMI comorbidity capture" },
-  hf:   { errPct: 5.0, cost: 45000, note: "HF has highest documentation complexity (Charlson index)" },
-  pn:   { errPct: 3.5, cost: 35000, note: "AHRQ coding accuracy + ICD-10-CM specificity studies" },
-  copd: { errPct: 4.0, cost: 40000, note: "ICD-10-CM respiratory comorbidity documentation" },
-  cabg: { errPct: 3.0, cost: 30000, note: "Surgical documentation standardization programs" },
-  tka:  { errPct: 2.5, cost: 25000, note: "Orthopedic documentation optimization (AAOS)" },
+  ami:  { errPct: 3.5, cost: 18000, note: "ACDIS CDI program studies; AMI comorbidity capture" },
+  hf:   { errPct: 5.0, cost: 22000, note: "HF has highest documentation complexity (Charlson index)" },
+  pn:   { errPct: 3.5, cost: 18000, note: "AHRQ coding accuracy + ICD-10-CM specificity studies" },
+  copd: { errPct: 4.0, cost: 20000, note: "ICD-10-CM respiratory comorbidity documentation" },
+  cabg: { errPct: 3.0, cost: 15000, note: "Surgical documentation standardization programs" },
+  tka:  { errPct: 2.5, cost: 12000, note: "Orthopedic documentation optimization (AAOS)" },
 };
 const POSTDC_LIT = {
-  ami:  { errPct: 6.5, cost: 55000, note: "Cardiac rehab + transitions (PCORI-funded RCTs)" },
-  hf:   { errPct: 9.0, cost: 70000, note: "AHA/ACC HF disease management programs (ACC GWTG)" },
-  pn:   { errPct: 5.0, cost: 45000, note: "AHRQ Care Transitions Intervention (Coleman model)" },
-  copd: { errPct: 7.5, cost: 60000, note: "ATS/ERS pulmonary rehab + care coordination RCTs" },
-  cabg: { errPct: 5.0, cost: 50000, note: "STS QCDR post-discharge follow-up outcomes data" },
-  tka:  { errPct: 4.5, cost: 40000, note: "AAOS arthroplasty care coordination protocols" },
+  ami:  { errPct: 6.5, cost: 28000, note: "Cardiac rehab + transitions (PCORI-funded RCTs)" },
+  hf:   { errPct: 9.0, cost: 35000, note: "AHA/ACC HF disease management programs (ACC GWTG)" },
+  pn:   { errPct: 5.0, cost: 22000, note: "AHRQ Care Transitions Intervention (Coleman model)" },
+  copd: { errPct: 7.5, cost: 30000, note: "ATS/ERS pulmonary rehab + care coordination RCTs" },
+  cabg: { errPct: 5.0, cost: 25000, note: "STS QCDR post-discharge follow-up outcomes data" },
+  tka:  { errPct: 4.5, cost: 20000, note: "AAOS arthroplasty care coordination protocols" },
 };
 
 // Per-condition evidence summaries displayed in the Evidence tab
@@ -202,6 +207,9 @@ const EVIDENCE_DATA = {
   },
 };
 
+// Round to dp decimal places, strip trailing zeros (for input field population)
+function r(n, dp) { return parseFloat(Number(n).toFixed(dp)).toString(); }
+
 function fmt$(n) {
   if (n == null || isNaN(n)) return "—";
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
@@ -222,6 +230,150 @@ function Tip({ text }) {
       <span className="tip-icon">?</span>
       {show && <span className="tip-box">{text}</span>}
     </span>
+  );
+}
+
+// ── Map: state name → 2-letter abbreviation ──────────────────────────────────
+const STATE_ABBR = {
+  "Alabama":"AL","Alaska":"AK","Arizona":"AZ","Arkansas":"AR","California":"CA",
+  "Colorado":"CO","Connecticut":"CT","Delaware":"DE","Florida":"FL","Georgia":"GA",
+  "Hawaii":"HI","Idaho":"ID","Illinois":"IL","Indiana":"IN","Iowa":"IA","Kansas":"KS",
+  "Kentucky":"KY","Louisiana":"LA","Maine":"ME","Maryland":"MD","Massachusetts":"MA",
+  "Michigan":"MI","Minnesota":"MN","Mississippi":"MS","Missouri":"MO","Montana":"MT",
+  "Nebraska":"NE","Nevada":"NV","New Hampshire":"NH","New Jersey":"NJ","New Mexico":"NM",
+  "New York":"NY","North Carolina":"NC","North Dakota":"ND","Ohio":"OH","Oklahoma":"OK",
+  "Oregon":"OR","Pennsylvania":"PA","Rhode Island":"RI","South Carolina":"SC",
+  "South Dakota":"SD","Tennessee":"TN","Texas":"TX","Utah":"UT","Vermont":"VT",
+  "Virginia":"VA","Washington":"WA","West Virginia":"WV","Wisconsin":"WI","Wyoming":"WY",
+  "District of Columbia":"DC","Puerto Rico":"PR",
+};
+
+// Per-state stats computed once from CMS_DATA
+const STATE_STATS = (() => {
+  const s = {};
+  CMS_DATA.forEach(h => {
+    if (!h.state) return;
+    if (!s[h.state]) s[h.state] = { hospitals: [], penalizedCount: 0, totalPct: 0 };
+    s[h.state].hospitals.push(h);
+    if ((h.penaltyPct || 0) > 0) { s[h.state].penalizedCount++; s[h.state].totalPct += h.penaltyPct; }
+  });
+  Object.values(s).forEach(st => {
+    st.avgPct = st.hospitals.length ? st.totalPct / st.hospitals.length : 0;
+    st.hospitals.sort((a, b) => (b.penaltyPct || 0) - (a.penaltyPct || 0));
+  });
+  return s;
+})();
+
+function stateChoro(abbr) {
+  const p = STATE_STATS[abbr]?.avgPct || 0;
+  if (p === 0) return "#ECEAE6";
+  if (p < 0.004) return "#FDE8F2";
+  if (p < 0.008) return "#F9BEE0";
+  if (p < 0.012) return "#F282C2";
+  if (p < 0.016) return "#E91E8C";
+  return "#C2186F";
+}
+
+function MapSelector({ onSelectHospital, selectedHosp }) {
+  const [activeState, setActiveState] = useState(null);
+
+  const hospitals = activeState ? (STATE_STATS[activeState]?.hospitals || []) : [];
+  const stStats   = activeState ? STATE_STATS[activeState] : null;
+
+  return (
+    <div className="card" style={{ marginBottom: 16 }}>
+      <div className="card-title">Select Facility by Location</div>
+      <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+
+        {/* Choropleth map */}
+        <div style={{ flex: "0 0 58%" }}>
+          <ComposableMap
+            projection="geoAlbersUsa"
+            style={{ width: "100%", height: "auto" }}
+            projectionConfig={{ scale: 900 }}
+          >
+            <Geographies geography={usAtlasStates}>
+              {({ geographies }) => geographies.map(geo => {
+                const abbr = STATE_ABBR[geo.properties.name];
+                const sel  = abbr === activeState;
+                return (
+                  <Geography
+                    key={geo.rsmKey}
+                    geography={geo}
+                    onClick={() => setActiveState(sel ? null : abbr)}
+                    style={{
+                      default: { fill: sel ? "#E91E8C" : stateChoro(abbr), stroke: "#fff", strokeWidth: 0.4, outline: "none" },
+                      hover:   { fill: sel ? "#C2186F" : "#FDE8F2",         stroke: "#fff", strokeWidth: 0.4, outline: "none", cursor: "pointer" },
+                      pressed: { fill: "#C2186F", stroke: "#fff", strokeWidth: 0.4, outline: "none" },
+                    }}
+                  />
+                );
+              })}
+            </Geographies>
+          </ComposableMap>
+          {/* Legend */}
+          <div style={{ display: "flex", gap: 10, alignItems: "center", fontSize: 9, color: "#6B6B80", marginTop: 2 }}>
+            <span style={{ fontWeight: 600 }}>Avg penalty:</span>
+            {[["None","#ECEAE6"],["<0.4%","#FDE8F2"],["<0.8%","#F9BEE0"],["<1.2%","#F282C2"],["<1.6%","#E91E8C"],["1.6%+","#C2186F"]].map(([l,c]) => (
+              <span key={l} style={{ display:"flex", alignItems:"center", gap:3 }}>
+                <span style={{ width:9, height:9, background:c, border:"1px solid #D8D6D2", borderRadius:1, display:"inline-block" }} />
+                {l}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* State hospital list */}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {!activeState ? (
+            <div style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", height: 200, color:"#9CA3AF", fontSize:12, textAlign:"center" }}>
+              <div style={{ fontSize:28, marginBottom:8, opacity:0.5 }}>🗺</div>
+              <div style={{ fontWeight:600 }}>Click a state</div>
+              <div style={{ fontSize:11, marginTop:4 }}>to browse its facilities</div>
+            </div>
+          ) : (
+            <div style={{ display:"flex", flexDirection:"column", height: "100%" }}>
+              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:8 }}>
+                <div>
+                  <div style={{ fontSize:14, fontWeight:700, color:"#1A1A2A" }}>{activeState}</div>
+                  <div style={{ fontSize:10, color:"#6B6B80" }}>
+                    {stStats.hospitals.length} hospitals &nbsp;·&nbsp;
+                    <span style={{ color:"#DC2626", fontWeight:600 }}>{stStats.penalizedCount} penalized</span>
+                    {stStats.penalizedCount > 0 && <span> &nbsp;·&nbsp; avg {fmtPct(stStats.avgPct)}</span>}
+                  </div>
+                </div>
+                <button onClick={() => setActiveState(null)} style={{ background:"none", border:"none", color:"#6B6B80", cursor:"pointer", fontSize:16, lineHeight:1, padding:"2px 4px" }}>✕</button>
+              </div>
+              <div style={{ overflowY:"auto", maxHeight:270, borderTop:"1px solid #E2E0DC" }}>
+                {hospitals.map(h => {
+                  const isSel = selectedHosp?.ccn === h.ccn;
+                  return (
+                    <div
+                      key={h.ccn}
+                      onMouseDown={() => onSelectHospital(h)}
+                      style={{
+                        padding:"7px 8px", borderBottom:"1px solid #F0EFED", cursor:"pointer",
+                        background: isSel ? "#FFF0F7" : "transparent",
+                        borderLeft: isSel ? "2px solid #E91E8C" : "2px solid transparent",
+                      }}
+                    >
+                      <div style={{ fontSize:11, fontWeight:600, color:"#1A1A2A", lineHeight:1.3 }}>{h.name}</div>
+                      <div style={{ fontSize:9, color:"#6B6B80", marginTop:2, display:"flex", gap:8 }}>
+                        <span>CCN {h.ccn}</span>
+                        <span style={{ color:(h.penaltyPct||0) > 0 ? "#DC2626" : "#16A34A", fontWeight:700 }}>
+                          {h.penaltyPct != null ? fmtPct(h.penaltyPct) : "0%"}
+                        </span>
+                        <span>Group {h.peerGroup || "—"}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -275,7 +427,7 @@ function PenaltyHistogram({ penaltyRate, penaltyColor }) {
           return (
             <rect key={i} x={x} y={LABEL_H + BAR_H - bh}
               width={Math.max(barW - 0.5, 0.5)} height={bh}
-              fill="#EFF6FF" rx={0.5} />
+              fill="#E91E8C" rx={0.5} />
           );
         })}
 
@@ -535,6 +687,127 @@ function EvidenceTab() {
   );
 }
 
+const RETRO_YEARS = [2024, 2025, 2026];
+
+function RetroSummary({ history }) {
+  const available = RETRO_YEARS.filter(fy => history[String(fy)]);
+  if (available.length < 2) return null;
+
+  // Penalty trend chart dimensions
+  const W = 400, BAR_AREA = 56, LABEL_TOP = 14, AXIS_Y = LABEL_TOP + BAR_AREA, H = AXIS_Y + 18;
+  const slotW = (W - 40) / available.length;
+  const maxPct = Math.max(...available.map(fy => history[String(fy)]?.penaltyPct || 0), 0.001);
+
+  return (
+    <div className="card" style={{ marginBottom: 16 }}>
+      <div className="card-title">3-Year Performance History</div>
+
+      {/* Year KPI summary */}
+      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+        {available.map(fy => {
+          const d = history[String(fy)];
+          const p = d.penaltyPct || 0;
+          const pc = p === 0 ? "#16A34A" : p >= 0.02 ? "#DC2626" : p >= 0.01 ? "#D97706" : "#E91E8C";
+          const est = d.penaltyPct != null && d.estTotalDrg ? d.penaltyPct * d.estTotalDrg : null;
+          return (
+            <div key={fy} style={{ flex: 1, background: "#F7F6F4", border: "1px solid #E2E0DC", borderRadius: 6, padding: "10px 12px" }}>
+              <div style={{ fontSize: 9, color: "#6B6B80", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 600, marginBottom: 4 }}>FY {fy}</div>
+              <div style={{ fontSize: 20, fontWeight: 700, color: pc, lineHeight: 1 }}>{d.penaltyPct != null ? fmtPct(d.penaltyPct) : "—"}</div>
+              <div style={{ fontSize: 10, color: "#6B6B80", marginTop: 3 }}>PAF {d.paf != null ? d.paf.toFixed(4) : "—"}</div>
+              {est != null && <div style={{ fontSize: 10, color: pc, fontWeight: 600, marginTop: 1 }}>{fmt$(est)}</div>}
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+        {/* Penalty % trend bars */}
+        <div style={{ flex: "0 0 auto" }}>
+          <div style={{ fontSize: 10, color: "#6B6B80", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 600, marginBottom: 6 }}>Penalty Rate Trend</div>
+          <svg width={W} height={H} style={{ display: "block", overflow: "visible" }}>
+            <line x1={20} x2={W - 20} y1={AXIS_Y} y2={AXIS_Y} stroke="#E2E0DC" strokeWidth={1} />
+            {available.map((fy, i) => {
+              const d = history[String(fy)];
+              const p = d?.penaltyPct || 0;
+              const bh = p > 0 ? Math.max((p / maxPct) * BAR_AREA, 3) : 3;
+              const cx = 20 + i * slotW + slotW / 2;
+              const bw = slotW * 0.55;
+              const x = cx - bw / 2;
+              const pc = p === 0 ? "#16A34A" : p >= 0.02 ? "#DC2626" : p >= 0.01 ? "#D97706" : "#E91E8C";
+              return (
+                <g key={fy}>
+                  <rect x={x} y={AXIS_Y - bh} width={bw} height={bh} fill={pc} rx={2} opacity={0.85} />
+                  <text x={cx} y={AXIS_Y - bh - 4} textAnchor="middle" fontSize={9} fill={pc} fontWeight={600}>
+                    {p > 0 ? fmtPct(p) : "0%"}
+                  </text>
+                  <text x={cx} y={H - 2} textAnchor="middle" fontSize={9} fill="#6B6B80">FY {fy}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+
+        {/* Condition ERR matrix */}
+        <div style={{ flex: 1, minWidth: 240 }}>
+          <div style={{ fontSize: 10, color: "#6B6B80", textTransform: "uppercase", letterSpacing: "0.08em", fontWeight: 600, marginBottom: 6 }}>Condition ERR vs Peer Median</div>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11 }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: "left", padding: "3px 6px", color: "#6B6B80", fontWeight: 600, fontSize: 9, borderBottom: "1px solid #E2E0DC" }}>Condition</th>
+                {available.map(fy => (
+                  <th key={fy} style={{ textAlign: "center", padding: "3px 6px", color: "#6B6B80", fontWeight: 600, fontSize: 9, borderBottom: "1px solid #E2E0DC" }}>FY {fy}</th>
+                ))}
+                <th style={{ textAlign: "center", padding: "3px 6px", color: "#6B6B80", fontWeight: 600, fontSize: 9, borderBottom: "1px solid #E2E0DC" }}>Δ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {CONDITIONS_META.map(cm => {
+                const vals = available.map(fy => history[String(fy)]?.[cm.key]);
+                if (!vals.some(v => v?.err != null)) return null;
+                const errs = vals.map(v => v?.err);
+                const first = errs.find(e => e != null);
+                const last  = [...errs].reverse().find(e => e != null);
+                const delta = first != null && last != null ? last - first : null;
+                const trendColor = delta == null ? "#9CA3AF" : delta < -0.005 ? "#16A34A" : delta > 0.005 ? "#DC2626" : "#9CA3AF";
+                const trendIcon  = delta == null ? "—" : delta < -0.005 ? "↓" : delta > 0.005 ? "↑" : "→";
+                return (
+                  <tr key={cm.key} style={{ borderBottom: "1px solid #F0EFED" }}>
+                    <td style={{ padding: "4px 6px", fontWeight: 600, color: "#1A1A2A", fontSize: 11 }}>{cm.label}</td>
+                    {available.map((fy, i) => {
+                      const cd = vals[i];
+                      if (!cd?.err) return <td key={fy} style={{ textAlign: "center", padding: "4px 6px", color: "#9CA3AF", fontSize: 10 }}>—</td>;
+                      const penalized = cd.penaltyIndicator === "Y";
+                      return (
+                        <td key={fy} style={{ textAlign: "center", padding: "4px 6px" }}>
+                          <span style={{
+                            background: penalized ? "#FEF2F2" : "#F0FDF4",
+                            border: `1px solid ${penalized ? "#FECACA" : "#BBF7D0"}`,
+                            color: penalized ? "#DC2626" : "#16A34A",
+                            borderRadius: 3, padding: "1px 5px", fontSize: 10, fontWeight: 600,
+                          }}>
+                            {cd.err.toFixed(3)}
+                          </span>
+                          {cd.peerMedian != null && (
+                            <div style={{ fontSize: 8, color: "#9CA3AF", marginTop: 1 }}>p {cd.peerMedian.toFixed(3)}</div>
+                          )}
+                          {cd.predictedRate != null && (
+                            <div style={{ fontSize: 8, color: "#6B6B80", marginTop: 1 }}>{cd.predictedRate.toFixed(1)}% readmit</div>
+                          )}
+                        </td>
+                      );
+                    })}
+                    <td style={{ textAlign: "center", padding: "4px 6px", fontSize: 13, color: trendColor, fontWeight: 700 }}>{trendIcon}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function HRRPCalculator() {
   // ── Facility selector state ──────────────────────────────────────────────
   const [search, setSearch] = useState("");
@@ -567,6 +840,17 @@ export default function HRRPCalculator() {
   // ── Tab state ────────────────────────────────────────────────────────────
   const [activeTab, setActiveTab] = useState("inputs");
 
+  // ── FY selection + history data ──────────────────────────────────────────
+  const [selectedFY, setSelectedFY] = useState(2026);
+  const [historyData, setHistoryData] = useState({});
+
+  useEffect(() => {
+    if (_historyCache) { setHistoryData(_historyCache); return; }
+    import("../data/processed/cms_history_data.json")
+      .then(m => { _historyCache = m.default; setHistoryData(m.default); })
+      .catch(() => {});
+  }, []);
+
   // ── Fuzzy search filtered hospitals ─────────────────────────────────────
   const filtered = useMemo(() => {
     if (!search || search.length < 2) return [];
@@ -578,35 +862,43 @@ export default function HRRPCalculator() {
     ).slice(0, 50);
   }, [search]);
 
-  // ── Prepopulate from CMS data ────────────────────────────────────────────
-  const loadHospital = useCallback((hosp) => {
-    setSelectedHosp(hosp);
-    setSearch(hosp.name);
-    setShowDropdown(false);
-
-    // Total DRG payments: use estimated from CASETA42 * 8500
-    // If penaltyPct and PAF known, we could also back-calculate, but est is fine
-    setTotalDrgPayments(hosp.estTotalDrg ? Math.round(hosp.estTotalDrg).toString() : "");
-    setNeutralityModifier(hosp.neutralityModifier != null ? hosp.neutralityModifier.toString() : "1.0");
-    setDualProportion(hosp.dualProportion != null ? hosp.dualProportion.toString() : "");
-    setManualPeerGroup(hosp.peerGroup || null);
-
+  // ── Prepopulate calculator inputs from any FY record ────────────────────
+  const populateInputs = useCallback((data) => {
+    setTotalDrgPayments(data.estTotalDrg ? Math.round(data.estTotalDrg).toString() : "");
+    setNeutralityModifier(data.neutralityModifier != null ? r(data.neutralityModifier, 4) : "1.0");
+    setDualProportion(data.dualProportion != null ? r(data.dualProportion, 4) : "");
+    setManualPeerGroup(data.peerGroup || null);
     const newConds = {};
     CONDITIONS_META.forEach(cm => {
-      const cd = hosp[cm.key];
+      const cd = data[cm.key];
       const hasData = cd && cd.err != null;
       const meetsThreshold = cd && cd.discharges != null && cd.discharges >= 25;
       newConds[cm.key] = {
-        err: hasData ? cd.err.toString() : "",
-        peerMedian: hasData && cd.peerMedian != null ? cd.peerMedian.toString() : "",
-        discharges: cd && cd.discharges != null ? cd.discharges.toString() : "",
-        drgRatio: cd && cd.drgRatio != null ? cd.drgRatio.toString() : "",
+        err:        hasData ? r(cd.err, 6) : "",
+        peerMedian: hasData && cd.peerMedian != null ? r(cd.peerMedian, 6) : "",
+        discharges: cd && cd.discharges != null ? Math.round(cd.discharges).toString() : "",
+        drgRatio:   cd && cd.drgRatio != null ? r(cd.drgRatio, 6) : "",
         included: meetsThreshold && hasData && cd.penaltyIndicator === "Y",
         source: "cms",
       };
     });
     setConditions(newConds);
   }, []);
+
+  const loadHospital = useCallback((hosp) => {
+    setSelectedHosp(hosp);
+    setSearch(hosp.name);
+    setShowDropdown(false);
+    const fyRecord = historyData[hosp.ccn]?.[String(selectedFY)];
+    populateInputs(fyRecord || hosp);
+  }, [selectedFY, historyData, populateInputs]);
+
+  function switchFY(fy) {
+    setSelectedFY(fy);
+    if (!selectedHosp) return;
+    const fyRecord = historyData[selectedHosp.ccn]?.[String(fy)];
+    populateInputs(fyRecord || selectedHosp);
+  }
 
   // ── Peer group derivation ─────────────────────────────────────────────────
   const derivedPeerGroup = useMemo(() => {
@@ -781,10 +1073,12 @@ export default function HRRPCalculator() {
     : calc.penaltyRate >= 0.01 ? "#D97706"
     : "#E91E8C";
 
-  const cmsPenalty = selectedHosp && selectedHosp.penaltyPct != null && selectedHosp.estTotalDrg
-    ? selectedHosp.penaltyPct * selectedHosp.estTotalDrg
-    : null;
-
+  // Active-FY CMS published values (for comparison row and facility card KPIs)
+  const activeFYRecord = selectedHosp ? (historyData[selectedHosp.ccn]?.[String(selectedFY)] || selectedHosp) : null;
+  const cmsPAF        = activeFYRecord?.paf ?? null;
+  const cmsPenaltyPct = activeFYRecord?.penaltyPct ?? null;
+  const cmsPenalty    = cmsPenaltyPct != null && activeFYRecord?.estTotalDrg
+    ? cmsPenaltyPct * activeFYRecord.estTotalDrg : null;
   return (
     <div style={{ fontFamily: "'Inter', system-ui, sans-serif", background: "#F0EFED", minHeight: "100vh", color: "#1A1A2A" }}>
       <style>{`
@@ -883,6 +1177,9 @@ export default function HRRPCalculator() {
 
       <div style={{ maxWidth: 960, margin: "0 auto", padding: "20px 16px" }}>
 
+        {/* ── Map selector ── */}
+        <MapSelector onSelectHospital={loadHospital} selectedHosp={selectedHosp} />
+
         {/* ── Facility Search ── */}
         <div className="card" style={{ marginBottom: 16 }}>
           <div className="card-title">Select Facility</div>
@@ -908,33 +1205,53 @@ export default function HRRPCalculator() {
             )}
           </div>
           {selectedHosp && (
-            <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", gap: 14, background: "#F7F6F4", border: "1px solid #E2E0DC", borderRadius: 6, padding: "12px 14px", alignItems: "center" }}>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: "#1A1A2A" }}>{selectedHosp.name}</div>
-                <div style={{ fontSize: 10, color: "#6B6B80", marginTop: 2 }}>CCN: {selectedHosp.ccn} · {selectedHosp.state} · Peer Group {selectedHosp.peerGroup}</div>
-              </div>
-              <div style={{ marginLeft: "auto", textAlign: "right" }}>
-                <div style={{ fontSize: 10, color: "#6B6B80" }}>CMS-Published PAF</div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "#16A34A" }}>{selectedHosp.paf != null ? selectedHosp.paf.toFixed(4) : "N/A"}</div>
-              </div>
-              <div style={{ textAlign: "right" }}>
-                <div style={{ fontSize: 10, color: "#6B6B80" }}>Published Penalty %</div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: selectedHosp.penaltyPct > 0.01 ? "#DC2626" : "#D97706" }}>{selectedHosp.penaltyPct != null ? fmtPct(selectedHosp.penaltyPct) : "N/A"}</div>
-              </div>
-              {cmsPenalty != null && (
-                <div style={{ textAlign: "right" }}>
-                  <div style={{ fontSize: 10, color: "#6B6B80" }}>Est. Penalty $</div>
-                  <div style={{ fontSize: 18, fontWeight: 700, color: "#DC2626" }}>{fmt$(cmsPenalty)}</div>
+            <div style={{ marginTop: 12, background: "#F7F6F4", border: "1px solid #E2E0DC", borderRadius: 6, padding: "12px 14px" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center" }}>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: "#1A1A2A" }}>{selectedHosp.name}</div>
+                  <div style={{ fontSize: 10, color: "#6B6B80", marginTop: 2 }}>CCN: {selectedHosp.ccn} · {selectedHosp.state} · Peer Group {activeFYRecord?.peerGroup ?? selectedHosp.peerGroup}</div>
                 </div>
-              )}
+                <div style={{ marginLeft: "auto", textAlign: "right" }}>
+                  <div style={{ fontSize: 10, color: "#6B6B80" }}>CMS PAF · FY {selectedFY}</div>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: "#16A34A" }}>{cmsPAF != null ? cmsPAF.toFixed(4) : "N/A"}</div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ fontSize: 10, color: "#6B6B80" }}>Published Penalty %</div>
+                  <div style={{ fontSize: 18, fontWeight: 700, color: (cmsPenaltyPct || 0) > 0.01 ? "#DC2626" : "#D97706" }}>{cmsPenaltyPct != null ? fmtPct(cmsPenaltyPct) : "N/A"}</div>
+                </div>
+                {cmsPenalty != null && (
+                  <div style={{ textAlign: "right" }}>
+                    <div style={{ fontSize: 10, color: "#6B6B80" }}>Est. Penalty $</div>
+                    <div style={{ fontSize: 18, fontWeight: 700, color: "#DC2626" }}>{fmt$(cmsPenalty)}</div>
+                  </div>
+                )}
+              </div>
+              {/* FY toggle */}
+              <div style={{ marginTop: 10, display: "flex", gap: 6, alignItems: "center" }}>
+                <span style={{ fontSize: 10, color: "#6B6B80", fontWeight: 600 }}>Populate inputs from:</span>
+                {RETRO_YEARS.filter(fy => historyData[selectedHosp.ccn]?.[String(fy)]).map(fy => (
+                  <button key={fy} onClick={() => switchFY(fy)} style={{
+                    padding: "3px 10px", borderRadius: 4, fontFamily: "inherit",
+                    border: `1px solid ${selectedFY === fy ? "#E91E8C" : "#D8D6D2"}`,
+                    background: selectedFY === fy ? "#FFF0F7" : "#FFFFFF",
+                    color: selectedFY === fy ? "#E91E8C" : "#6B6B80",
+                    fontSize: 11, fontWeight: 700, cursor: "pointer",
+                  }}>FY {fy}</button>
+                ))}
+              </div>
             </div>
           )}
           {!selectedHosp && search.length < 2 && (
             <div style={{ fontSize: 11, color: "#6B6B80", marginTop: 10 }}>
-              Type at least 2 characters to search {CMS_DATA.length.toLocaleString()} IPPS hospitals · Inputs will auto-populate with CMS FY 2026 data
+              Type at least 2 characters to search {CMS_DATA.length.toLocaleString()} IPPS hospitals · Inputs will auto-populate with CMS FY {selectedFY} data
             </div>
           )}
         </div>
+
+        {/* ── Retrospective summary ── */}
+        {selectedHosp && historyData[selectedHosp.ccn] &&
+          <RetroSummary history={historyData[selectedHosp.ccn]} />
+        }
 
         {/* ── Live penalty banner ── */}
         <div style={{ background: "#FFFFFF", border: `1px solid ${penaltyColor}44`, borderRadius: 10, padding: "18px 22px", marginBottom: 18, display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center" }}>
@@ -955,7 +1272,7 @@ export default function HRRPCalculator() {
             <div>
               <div style={{ fontSize: 10, color: "#6B6B80", marginBottom: 3 }}>Payment Adj. Factor</div>
               <div style={{ fontSize: 20, fontWeight: 700, color: "#1A1A2A" }}>{fmtNum(calc.paf, 4)}</div>
-              {selectedHosp && <div style={{ fontSize: 9, color: "#16A34A" }}>CMS: {selectedHosp.paf != null ? selectedHosp.paf.toFixed(4) : "—"}</div>}
+              {selectedHosp && <div style={{ fontSize: 9, color: "#16A34A" }}>CMS: {cmsPAF != null ? cmsPAF.toFixed(4) : "—"}</div>}
             </div>
             <div>
               <div style={{ fontSize: 10, color: "#6B6B80", marginBottom: 3 }}>Penalty Rate</div>
@@ -1029,10 +1346,10 @@ export default function HRRPCalculator() {
               <div className="card-title">Condition-Level Inputs — 6 HRRP Measures</div>
               <div className="cond-header-grid">
                 <div className="cond-hdr">Condition</div>
-                <div className="cond-hdr">ERR <Tip text="Excess Readmission Ratio. From HRRP Supplemental or CSV." /></div>
-                <div className="cond-hdr">Peer Median <Tip text="Peer-group median ERR for this condition. Same for all hospitals in the same peer group." /></div>
-                <div className="cond-hdr">DRG Ratio <Tip text="Condition DRG payments ÷ total DRG payments. Used directly in the PAF formula instead of admissions × avg DRG." /></div>
-                <div className="cond-hdr">Discharges <Tip text="# index admissions. Minimum 25 required to contribute to penalty." /></div>
+                <div className="cond-hdr">ERR <Tip text="Excess Readmission Ratio — predicted 30-day readmission rate ÷ expected rate, from CMS risk-adjustment using 3 years of Medicare claims. ERR = 1.0 means exactly as many readmissions as risk-adjusted peers expect. ERR > 1.0 means excess readmissions. ERR is floored at 1.0 per statute — hospitals below expectation receive no credit. Only the portion above the peer-group median generates a penalty." /></div>
+                <div className="cond-hdr">Peer Median <Tip text="Median ERR for this condition across all hospitals in the same dual-eligible peer group (quintile 1–5). This is your penalty threshold — only ERR above this value contributes to the penalty calculation. Hospitals below the peer median for a condition pay nothing for that condition even if their ERR exceeds 1.0." /></div>
+                <div className="cond-hdr">DRG Ratio <Tip text="Share of total base DRG payments attributable to this condition's cohort. Acts as a weight in the PAF formula — conditions that represent more of a hospital's Medicare revenue have proportionally greater penalty impact per unit of excess ERR." /></div>
+                <div className="cond-hdr">Discharges <Tip text="Index admissions during the 3-year measurement period. CMS requires ≥ 25 discharges for a condition to enter the penalty calculation. Hospitals with fewer cases are excluded ('too few cases') and that condition is effectively ignored." /></div>
                 <div className="cond-hdr">Include</div>
               </div>
               {CONDITIONS_META.map(cm => {
@@ -1070,7 +1387,21 @@ export default function HRRPCalculator() {
                           {isOpen ? "▲ what-if" : "▼ what-if"}
                         </button>
                       </div>
-                      <input type="number" step="0.0001" value={inp.err} onChange={e => updateCond(cm.key, "err", e.target.value)} placeholder="e.g. 1.023" disabled={!inp.included} />
+                      <div>
+                        <input type="number" step="0.0001" value={inp.err} onChange={e => updateCond(cm.key, "err", e.target.value)} placeholder="e.g. 1.023" disabled={!inp.included} />
+                        {(() => {
+                          const e = parseFloat(inp.err), p = parseFloat(inp.peerMedian);
+                          if (isNaN(e) || isNaN(p) || !inp.included) return null;
+                          const diff = e - p;
+                          const penalized = diff > 0;
+                          return (
+                            <div style={{ fontSize: 9, marginTop: 3, color: penalized ? "#DC2626" : "#16A34A", fontWeight: 600 }}>
+                              {penalized ? `▲ +${diff.toFixed(4)} vs peer` : `▼ ${diff.toFixed(4)} vs peer`}
+                              <span style={{ fontWeight: 400, color: "#9CA3AF", marginLeft: 4 }}>{penalized ? "penalized" : "no penalty"}</span>
+                            </div>
+                          );
+                        })()}
+                      </div>
                       <input type="number" step="0.0001" value={inp.peerMedian} onChange={e => updateCond(cm.key, "peerMedian", e.target.value)} placeholder="e.g. 0.992" disabled={!inp.included} />
                       <input type="number" step="0.000001" value={inp.drgRatio} onChange={e => updateCond(cm.key, "drgRatio", e.target.value)} placeholder="e.g. 0.0384" disabled={!inp.included} />
                       <input type="number" value={inp.discharges} onChange={e => updateCond(cm.key, "discharges", e.target.value)} placeholder="e.g. 653" disabled={!inp.included} />
@@ -1240,8 +1571,15 @@ export default function HRRPCalculator() {
               <div className="step-num">2</div>
               <div style={{ flex: 1 }}>
                 <div className="step-label">Per-Condition Excess Ratio</div>
-                <div className="step-detail" style={{ marginBottom: 8 }}>
+                <div className="step-detail" style={{ marginBottom: 6 }}>
                   Formula: <em style={{ color: "#E91E8C" }}>DRG_Ratio × max(ERR − Peer_Median, 0) × NeutralityModifier</em>
+                </div>
+                <div style={{ fontSize: 10, color: "#6B6B80", background: "#F7F6F4", border: "1px solid #E2E0DC", borderRadius: 5, padding: "7px 10px", marginBottom: 10, lineHeight: 1.8 }}>
+                  <span style={{ color: "#E91E8C", fontWeight: 600 }}>ERR</span> = predicted rate ÷ expected rate (floored at 1.0) &nbsp;·&nbsp;
+                  <span style={{ color: "#E91E8C", fontWeight: 600 }}>Peer Median</span> = threshold within your dual-eligible quintile &nbsp;·&nbsp;
+                  <span style={{ color: "#E91E8C", fontWeight: 600 }}>max(…, 0)</span> = only positive excess counts &nbsp;·&nbsp;
+                  <span style={{ color: "#E91E8C", fontWeight: 600 }}>DRG Ratio</span> = condition's share of Medicare revenue &nbsp;·&nbsp;
+                  <span style={{ color: "#E91E8C", fontWeight: 600 }}>Neutrality Modifier</span> = budget-neutrality scaling factor (≤ 1.0)
                 </div>
                 {calc.condDetail.map(c => (
                   <div key={c.key} style={{ background: "#F7F6F4", border: "1px solid #131f30", borderRadius: 5, padding: "9px 12px", marginBottom: 7 }}>
@@ -1255,8 +1593,10 @@ export default function HRRPCalculator() {
                     {!c.skip && (
                       <div style={{ fontSize: 10, color: "#6B6B80", marginTop: 5 }}>
                         ERR: <span style={{ color: "#1A1A2A" }}>{fmtNum(c.err)}</span>
+                        {c.inputErr < 1.0 && <span style={{ color: "#D97706", fontSize: 9 }}> (floored from {fmtNum(c.inputErr, 6)})</span>}
                         {" "} − Peer Median: <span style={{ color: "#1A1A2A" }}>{fmtNum(c.peerMed)}</span>
                         {" "} = Excess: <span style={{ color: c.excessFactor > 0 ? "#DC2626" : "#16A34A" }}>{fmtNum(c.excessFactor)}</span>
+                        {c.excessFactor <= 0 && <span style={{ color: "#16A34A", fontSize: 9 }}> (at or below peer median — no penalty contribution)</span>}
                         <br />
                         DRG Ratio: <span style={{ color: "#1A1A2A" }}>{fmtNum(c.drgRatio, 6)}</span>
                         {" "} × NM: <span style={{ color: "#1A1A2A" }}>{fmtNum(calc.nm)}</span>

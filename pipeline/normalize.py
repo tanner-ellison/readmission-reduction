@@ -151,8 +151,12 @@ _INDEXES = [
 ]
 
 
+_FY_KEYED_TABLES = {"hrrp_results", "hrrp_penalties", "hrrp_condition_detail", "ipps_financials"}
+
+
 def write_sqlite(
     tables: dict[str, pd.DataFrame],
+    fy: int | None = None,
     db_path: Path = DB_PATH,
 ) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -173,6 +177,21 @@ def write_sqlite(
                 row[1] for row in con.execute(f"PRAGMA table_info({name})").fetchall()
             ]
             df_filtered = df[[c for c in schema_cols if c in df.columns]]
+
+            if name in ("conditions", "peer_groups"):
+                # Static reference tables — clear before re-inserting to avoid PK conflicts
+                con.execute(f"DELETE FROM {name}")
+            elif name == "hospitals":
+                # Master facility list — only insert CCNs not already present
+                existing = {row[0] for row in con.execute("SELECT ccn FROM hospitals")}
+                df_filtered = df_filtered[~df_filtered["ccn"].isin(existing)]
+                if df_filtered.empty:
+                    print(f"  → SQLite {name}  (0 new rows)")
+                    continue
+            elif name in _FY_KEYED_TABLES and fy is not None:
+                # Year-keyed data — remove existing rows for this FY before re-inserting
+                con.execute(f"DELETE FROM {name} WHERE fiscal_year = ?", (fy,))
+
             df_filtered.to_sql(name, con, if_exists="append", index=False,
                                method="multi", chunksize=500)
             print(f"  → SQLite {name}  ({len(df_filtered):,} rows)")
@@ -208,6 +227,6 @@ def build_and_write(
     print("  CSVs:")
     write_csvs(tables, out_dir)
     print("  SQLite:")
-    write_sqlite(tables, db_path)
+    write_sqlite(tables, fy=fy, db_path=db_path)
 
     return tables

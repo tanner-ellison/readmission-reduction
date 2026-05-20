@@ -29,7 +29,7 @@ from pipeline.config import FISCAL_YEARS, DATA_RAW, DATA_PROCESSED, DB_PATH
 from pipeline.fetch import fetch_all
 from pipeline.parse import parse_hrrp_results, parse_supplemental, parse_impact
 from pipeline.normalize import build_and_write
-from pipeline.export import export_app_data
+from pipeline.export import export_app_data, export_history_data
 
 
 def process_year(fy: int, raw_dir: Path, skip_fetch: bool, debug: bool) -> None:
@@ -55,8 +55,11 @@ def process_year(fy: int, raw_dir: Path, skip_fetch: bool, debug: bool) -> None:
         print(f"  → {len(hrrp_results_df):,} rows")
 
     penalties_df, conditions_df = None, None
-    supp_files = list(raw_dir.glob("*supplemental*")) + list(raw_dir.glob("*HRRP*Supplemental*"))
-    supp_excel = next((f for f in supp_files if f.suffix.lower() in (".xlsx", ".xls")), None)
+    supp_excel = next(
+        (f for f in raw_dir.iterdir()
+         if f.suffix.lower() in (".xlsx", ".xls") and "supplemental" in f.name.lower()),
+        None,
+    )
     if supp_excel:
         print(f"  Parsing supplemental: {supp_excel.name}")
         penalties_df, conditions_df = parse_supplemental(supp_excel, fy, debug=debug)
@@ -66,8 +69,11 @@ def process_year(fy: int, raw_dir: Path, skip_fetch: bool, debug: bool) -> None:
         print(f"  [skip] No supplemental Excel found in {raw_dir}")
 
     impact_df = None
-    impact_files = list(raw_dir.glob("*impact*")) + list(raw_dir.glob("*Impact*"))
-    impact_excel = next((f for f in impact_files if f.suffix.lower() in (".xlsx", ".xls")), None)
+    impact_excel = next(
+        (f for f in raw_dir.iterdir()
+         if f.suffix.lower() in (".xlsx", ".xls") and "impact" in f.name.lower()),
+        None,
+    )
     if impact_excel:
         print(f"  Parsing impact file: {impact_excel.name}")
         impact_df = parse_impact(impact_excel, fy, debug=debug)
@@ -104,6 +110,7 @@ def main() -> None:
     if args.export_only:
         print("\n── Exporting app data from existing DB ──────────────────────")
         export_app_data(DB_PATH)
+        export_history_data(DB_PATH)
         return
 
     years = sorted(FISCAL_YEARS.keys(), reverse=True) if args.all else [args.fy]
@@ -115,6 +122,7 @@ def main() -> None:
     print("\n── Exporting app data ───────────────────────────────────────────")
     if DB_PATH.exists():
         export_app_data(DB_PATH)
+        export_history_data(DB_PATH)
     else:
         print("  [skip] DB not found — run without --skip-fetch first")
 

@@ -201,6 +201,17 @@ def parse_supplemental(path: Path, fy: int, debug: bool = False) -> tuple[pd.Dat
 
     penalties_df = pd.DataFrame(pen_rows)
 
+    # Some CMS supplemental files express penalty_pct as a whole-percent (e.g. 1.2 = 1.2%)
+    # rather than a decimal (0.012). Detect and normalize: HRRP max is 3%, so any median
+    # above 0.05 indicates the column is in percent-scale.
+    if not penalties_df.empty and "penalty_pct" in penalties_df.columns:
+        median_pct = penalties_df["penalty_pct"].median()
+        if median_pct is not None and median_pct > 0.05:
+            penalties_df["penalty_pct"] = penalties_df["penalty_pct"] / 100
+            penalties_df["paf"] = 1 - penalties_df["penalty_pct"]
+            if debug:
+                print(f"  [debug] penalty_pct was percent-scale (median={median_pct:.3f}); divided by 100")
+
     # Pivot condition rows → one row per (fy, ccn, condition_code)
     if cond_rows:
         cond_long = pd.DataFrame(cond_rows)
@@ -254,7 +265,7 @@ def parse_impact(path: Path, fy: int, debug: bool = False) -> pd.DataFrame:
             print(f"    {c!r}")
 
     ccn_col    = _find_col(df, r"provider.?number", r"\bccn\b", r"prvdr.?num", r"prov.?num")
-    caseta_col = _find_col(df, r"\bcaseta4?2?\b", r"case.mix.adj.*total", r"estimated.amount")
+    caseta_col = _find_col(df, r"\bcaseta4\d?\b", r"case.mix.adj.*total", r"estimated.amount")
     medpct_col = _find_col(df, r"medicare.?percent", r"medicare.?pct", r"%.*medicare", r"medicare.*share")
 
     if not ccn_col:
